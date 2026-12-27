@@ -75,7 +75,7 @@
     <div id="workspaceModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5 border dark:border-[#1f2b27] text-center">
             <h2 class="text-xl font-bold-custom">בחירת מרחב תקציב משותף</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">צור מרחב חדש או הצטרף לקוד מרחב קיים (למשל `fam_m3ront`)</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">צור מרחב חדש או הצטרף לקוד מרחב קיים (למשל fam_m3ront)</p>
 
             <div id="wsStepChoice" class="space-y-3">
                 <button type="button" onclick="prepareWorkspaceMode('create')" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">יצירת מרחב חדש</button>
@@ -280,9 +280,18 @@
                         <button onclick="addPaymentMethod()" class="bg-zen-500 text-white px-3 rounded-xl text-xs font-bold-custom">הוסף</button>
                     </div>
                 </div>
-                <div class="pt-3 border-t dark:border-[#1f2b27] flex gap-2">
-                    <input type="text" id="settingWorkspaceIdInput" readonly class="flex-1 bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs font-mono text-zen-500">
-                    <button onclick="navigator.clipboard.writeText(workspaceId); alert('קוד המרחב הועתק!');" class="bg-gray-200 dark:bg-[#1f2b27] px-3 py-2 rounded-xl text-xs font-semibold">העתק קוד</button>
+                <div class="pt-3 border-t dark:border-[#1f2b27] space-y-2">
+                    <div class="flex gap-2">
+                        <input type="text" id="settingWorkspaceIdInput" readonly class="flex-1 bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs font-mono text-zen-500">
+                        <button onclick="navigator.clipboard.writeText(workspaceId); alert('קוד המרחב הועתק!');" class="bg-gray-200 dark:bg-[#1f2b27] px-3 py-2 rounded-xl text-xs font-semibold">העתק קוד</button>
+                    </div>
+                    <div class="p-3 bg-amber-50 dark:bg-[#261f14] border border-amber-200 dark:border-[#42311b] rounded-2xl space-y-2">
+                        <div class="text-xs font-bold-custom text-amber-700 dark:text-amber-300">שחזור/העתקת נתונים ישנים (חד-פעמי)</div>
+                        <div class="flex gap-2">
+                            <input type="text" id="legacyFamilyCodeInput" value="fam_m3ront" class="flex-1 bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-xs font-mono">
+                            <button type="button" onclick="migrateLegacyFamilyData()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-xl text-xs font-bold-custom">העתק ל-workspaces</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -544,6 +553,25 @@
                 renderApp();
             });
         };
+
+        async function migrateLegacyFamilyData() {
+            const oldCode = sanitizeKey(document.getElementById('legacyFamilyCodeInput').value || 'fam_m3ront');
+            if (!window.fb || !workspaceId) return alert('אין מרחב פעיל');
+            if (!confirm(`להעתיק את הנתונים מ-families/${oldCode} אל workspaces/${workspaceId}?`)) return;
+
+            const snap = await window.fb.get(window.fb.ref(window.fb.db, `families/${oldCode}`));
+            if (!snap.exists()) return alert(`לא נמצא מידע תחת families/${oldCode}`);
+
+            const oldData = snap.val() || {};
+            const payload = {
+                categories: oldData.categories || categories,
+                paymentMethods: oldData.paymentMethods || paymentMethods,
+                transactions: oldData.transactions || {}
+            };
+
+            await window.fb.set(window.fb.ref(window.fb.db, `workspaces/${workspaceId}`), payload);
+            alert(`הנתונים הועתקו בהצלחה ל-workspaces/${workspaceId}`);
+        }
 
         async function handleSignOut() {
             if (unsubscribeWorkspace) unsubscribeWorkspace();
