@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.aviad_komo.twa",
-        "sha256_cert_fingerprints": ["73:61:19:8E:8C:8B:FC:FF:05:CE:FE:C9:9E:D5:BD:97:83:D7:A0:C3:E0:36:91:48:E3:5F:F3:51:F1:C4:17:2E"]
-      }
-    }]
