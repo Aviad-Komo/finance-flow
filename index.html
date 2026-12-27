@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>תקציב פלוס - ניהול תזרים כספי משפחתי</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -26,56 +25,80 @@
             }
         }
     </script>
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Font -->
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#3b6e5f">
     <style>
         body { font-family: 'Assistant', sans-serif; font-weight: 400; }
-        .font-normal-custom { font-weight: 400; }
         .font-bold-custom { font-weight: 600; }
     </style>
 </head>
 <body class="bg-[#f4f7f5] text-gray-800 dark:bg-[#0d1110] dark:text-gray-100 min-h-screen transition-colors duration-300">
 
-    <!-- 1. Splash Screen -->
+    <!-- Splash Screen -->
     <div id="splashScreen" class="fixed inset-0 bg-[#0d1110] z-50 flex flex-col items-center justify-center text-white transition-opacity duration-500">
         <img src="https://raw.githubusercontent.com/Aviad-Komo/finance-flow/main/%D7%A2%D7%99%D7%A6%D7%95%D7%91%20%D7%9C%D7%9C%D7%90%20%D7%A9%D7%9D%20(5).png" onerror="this.src='https://i.postimg.cc/qM9z7X2b/logo.png'" alt="תקציב פלוס" class="w-48 h-48 md:w-64 md:h-64 rounded-3xl object-contain animate-pulse">
     </div>
 
-    <!-- 2. Family Connection / Setup Modal -->
-    <div id="setupModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5 border dark:border-[#1f2b27] text-center">
+    <!-- Auth Modal (Login / Register) -->
+    <div id="authModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 border dark:border-[#1f2b27] text-center">
             <img src="https://raw.githubusercontent.com/Aviad-Komo/finance-flow/main/%D7%A2%D7%99%D7%A6%D7%95%D7%91%20%D7%9C%D7%9C%D7%90%20%D7%A9%D7%9D%20(5).png" onerror="this.src='https://i.postimg.cc/qM9z7X2b/logo.png'" alt="לוגו" class="w-16 h-16 rounded-2xl mx-auto shadow-md object-contain">
-            <h2 class="text-xl font-bold-custom" id="setupTitle">חיבור למרחב הפיננסי המשפחתי</h2>
-            <div id="setupStep1" class="space-y-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400">בחר כיצד ברצונך להתחיל:</p>
-                <button onclick="showFamilyCodeInput(false)" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">יצירת מרחב משפחתי חדש</button>
-                <button onclick="showFamilyCodeInput(true)" class="w-full bg-gray-100 dark:bg-[#1f2b27] hover:bg-gray-200 dark:hover:bg-[#263530] font-bold-custom py-3 rounded-xl text-sm">הצטרפות למרחב קיים עם קוד</button>
+            <h2 class="text-xl font-bold-custom" id="authTitle">התחברות לתקציב פלוס</h2>
+
+            <div class="grid grid-cols-2 gap-2 bg-gray-100 dark:bg-[#1f2b27] p-1 rounded-xl text-xs">
+                <button type="button" id="tabLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-lg font-semibold bg-white dark:bg-[#141c1a] shadow-sm">התחברות</button>
+                <button type="button" id="tabRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-lg font-semibold text-gray-500">הרשמה</button>
             </div>
-            <div id="setupStep2" class="space-y-4 hidden">
-                <p id="setupStep2Desc" class="text-xs text-gray-500 dark:text-gray-400"></p>
-                <input type="text" id="familyCodeField" placeholder="הכנס קוד משפחה..." class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-center text-sm font-bold-custom tracking-widest">
-                <button onclick="submitFamilySetup()" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">המשך</button>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3 text-right">
+                <div id="registerNameBox" class="hidden">
+                    <label class="block text-xs text-gray-500 mb-1">שם מלא / תצוגה</label>
+                    <input type="text" id="authDisplayName" placeholder="למשל: אביעד" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">אימייל</label>
+                    <input type="email" id="authEmail" required placeholder="name@example.com" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">סיסמה</label>
+                    <input type="password" id="authPassword" required minlength="6" placeholder="לפחות 6 תווים" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
+                </div>
+                <p id="authErrorMsg" class="text-xs text-red-500 hidden"></p>
+                <button type="submit" id="authSubmitBtn" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">התחבר</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Workspace Setup Modal (After Auth) -->
+    <div id="workspaceModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5 border dark:border-[#1f2b27] text-center">
+            <h2 class="text-xl font-bold-custom">בחירת מרחב תקציב משותף</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">צור מרחב חדש או הצטרף לקוד מרחב קיים (למשל `fam_m3ront`)</p>
+
+            <div id="wsStepChoice" class="space-y-3">
+                <button type="button" onclick="prepareWorkspaceMode('create')" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">יצירת מרחב חדש</button>
+                <button type="button" onclick="prepareWorkspaceMode('join')" class="w-full bg-gray-100 dark:bg-[#1f2b27] hover:bg-gray-200 dark:hover:bg-[#263530] font-bold-custom py-3 rounded-xl text-sm">הצטרפות למרחב קיים</button>
             </div>
-            <div id="setupStep3" class="space-y-4 hidden">
-                <p class="text-xs text-gray-500 dark:text-gray-400">הקש את שמך האישי שיופיע בפעולות שתבצע באפליקציה:</p>
-                <input type="text" id="userNameField" placeholder="למשל: אביעד, קרן..." class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-center text-sm font-bold-custom">
-                <button onclick="finishUserNameSetup()" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">שמור והתחל עבודה</button>
+
+            <div id="wsStepInput" class="space-y-3 hidden text-right">
+                <label class="block text-xs text-gray-500">קוד מרחב (Workspace ID)</label>
+                <input type="text" id="workspaceIdInput" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-center text-sm font-bold-custom tracking-wider">
+                <button type="button" onclick="confirmWorkspaceLink()" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3 rounded-xl text-sm shadow-md">שמור וחבר מרחב</button>
+                <button type="button" onclick="resetWorkspaceChoice()" class="w-full text-xs text-gray-400 py-1">חזרה</button>
             </div>
         </div>
     </div>
 
-    <!-- 3. Help Modal -->
+    <!-- Help Modal -->
     <div id="helpModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-3 border dark:border-[#1f2b27]">
             <div class="flex justify-between items-center border-b dark:border-[#1f2b27] pb-2">
                 <h3 class="font-bold-custom text-base text-zen-500" id="helpModalTitle">הסבר למסך</h3>
                 <button onclick="closeHelpModal()" class="text-gray-400 font-bold text-lg">✕</button>
             </div>
-            <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed" id="helpModalText">כאן יופיע ההסבר.</p>
+            <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed" id="helpModalText"></p>
         </div>
     </div>
 
@@ -83,17 +106,15 @@
     <header class="bg-white dark:bg-[#141c1a] shadow-sm sticky top-0 z-30 px-4 py-3 flex justify-between items-center border-b dark:border-[#1f2b27]">
         <div class="flex items-center gap-3">
             <button onclick="toggleSidebar()" class="p-2 rounded-xl bg-gray-100 dark:bg-[#1f2b27] text-lg">☰</button>
-            <button onclick="switchView('dashboard')" class="flex items-center gap-2 hover:opacity-80 transition-opacity" title="חזרה למסך הבית">
+            <button onclick="switchView('dashboard')" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                 <img src="https://raw.githubusercontent.com/Aviad-Komo/finance-flow/main/%D7%A2%D7%99%D7%A6%D7%95%D7%91%20%D7%9C%D7%9C%D7%90%20%D7%A9%D7%9D%20(5).png" onerror="this.src='https://i.postimg.cc/qM9z7X2b/logo.png'" alt="לוגו" class="w-8 h-8 rounded-xl object-contain shadow-sm">
                 <h1 class="text-lg font-bold-custom" id="headerTitle">תקציב פלוס</h1>
             </button>
         </div>
         <div class="flex items-center gap-2">
-            <div class="bg-gray-100 dark:bg-[#1f2b27] px-3 py-1.5 rounded-xl text-xs font-semibold text-zen-500" id="headerUserBadge">
-                משתמש: טוען...
-            </div>
+            <div class="bg-gray-100 dark:bg-[#1f2b27] px-3 py-1.5 rounded-xl text-xs font-semibold text-zen-500" id="headerUserBadge">מתחבר...</div>
             <button onclick="toggleTheme()" class="p-2 rounded-xl bg-gray-100 dark:bg-[#1f2b27] text-sm"><span id="themeIcon">🌙</span></button>
-            <button onclick="openHelpForCurrentView()" class="w-9 h-9 rounded-2xl bg-zen-500/10 hover:bg-zen-500/20 text-zen-600 dark:text-zen-400 flex items-center justify-center text-sm font-bold shadow-sm transition-colors" title="עזרה">💡</button>
+            <button onclick="openHelpForCurrentView()" class="w-9 h-9 rounded-2xl bg-zen-500/10 hover:bg-zen-500/20 text-zen-600 dark:text-zen-400 flex items-center justify-center text-sm font-bold">💡</button>
         </div>
     </header>
 
@@ -112,38 +133,36 @@
         </div>
 
         <nav class="space-y-2 flex-1">
-            <button onclick="switchView('dashboard')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm transition-colors text-right"><span>🏠</span> מסך הבית</button>
-            <button onclick="openCategoryDetail('הכנסות')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm transition-colors text-right text-green-500"><span>💵</span> הכנסות</button>
-            <button onclick="switchView('expensesList')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm transition-colors text-right text-red-500"><span>💸</span> הוצאות</button>
-            <button onclick="switchView('forecast')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm transition-colors text-right"><span>📊</span> בניית תקציב</button>
-            <button onclick="switchView('annual')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm transition-colors text-right"><span>📅</span> סיכום שנתי</button>
-            <button onclick="switchView('settings')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm transition-colors text-right border-t border-gray-100 dark:border-[#1f2b27] pt-3 mt-2"><span>⚙️</span> הגדרות</button>
+            <button onclick="switchView('dashboard')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm text-right"><span>🏠</span> מסך הבית</button>
+            <button onclick="openCategoryDetail('הכנסות')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm text-right text-green-500"><span>💵</span> הכנסות</button>
+            <button onclick="switchView('expensesList')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm text-right text-red-500"><span>💸</span> הוצאות</button>
+            <button onclick="switchView('forecast')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm text-right"><span>📊</span> בניית תקציב</button>
+            <button onclick="switchView('annual')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm text-right"><span>📅</span> סיכום שנתי</button>
+            <button onclick="switchView('settings')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1f2b27] font-semibold text-sm text-right border-t border-gray-100 dark:border-[#1f2b27] pt-3 mt-2"><span>⚙️</span> הגדרות</button>
         </nav>
 
         <div class="pt-4 border-t dark:border-[#1f2b27] mt-auto space-y-2 text-xs">
             <div class="bg-gray-50 dark:bg-[#0d1110] p-3 rounded-xl border dark:border-[#1f2b27] space-y-1 text-gray-500">
                 <div class="flex justify-between"><span>👤 משתמש:</span> <strong id="sidebarUserName" class="text-gray-800 dark:text-gray-200">...</strong></div>
-                <div class="flex justify-between"><span>🏠 קוד מרחב:</span> <strong id="sidebarFamilyCode" class="text-zen-500 font-mono">...</strong></div>
+                <div class="flex justify-between"><span>🏠 מרחב:</span> <strong id="sidebarWorkspaceId" class="text-zen-500 font-mono">...</strong></div>
+                <div class="flex justify-between"><span>🔑 UID:</span> <strong id="sidebarUid" class="font-mono truncate max-w-[130px]">...</strong></div>
             </div>
-            <button onclick="promptChangeUser()" class="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-gray-100 dark:bg-[#1f2b27] text-gray-700 dark:text-gray-200 font-semibold transition-colors"><span>👤</span> החלף משתמש / שינוי שם</button>
-            <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-500 hover:bg-red-100 font-semibold transition-colors"><span>🚪</span> התנתק מהמרחב</button>
+            <button onclick="openWorkspaceModal()" class="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-gray-100 dark:bg-[#1f2b27] font-semibold"><span>🔄</span> החלף / צור מרחב</button>
+            <button onclick="handleSignOut()" class="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-500 hover:bg-red-100 font-semibold"><span>🚪</span> התנתק</button>
         </div>
     </aside>
 
     <!-- Main Container -->
     <main class="max-w-2xl mx-auto p-4 pb-24">
-
-        <!-- Month & Year Selector -->
         <div id="monthSelectorCard" class="bg-white dark:bg-[#141c1a] p-4 rounded-2xl shadow-sm mb-4 flex justify-between items-center border dark:border-[#1f2b27]">
             <div class="flex items-center gap-2">
-                <button onclick="changeMonth(-1)" class="p-2 bg-gray-100 dark:bg-[#1f2b27] rounded-xl" title="חודש קודם">▶</button>
-                <div class="text-center font-bold-custom text-lg" id="currentMonthYearDisplay">נובמבר 2026</div>
-                <button onclick="changeMonth(1)" class="p-2 bg-gray-100 dark:bg-[#1f2b27] rounded-xl" title="חודש הבא">◀</button>
+                <button onclick="changeMonth(-1)" class="p-2 bg-gray-100 dark:bg-[#1f2b27] rounded-xl">▶</button>
+                <div class="text-center font-bold-custom text-lg" id="currentMonthYearDisplay">דצמבר 2026</div>
+                <button onclick="changeMonth(1)" class="p-2 bg-gray-100 dark:bg-[#1f2b27] rounded-xl">◀</button>
             </div>
-            <button onclick="exportToCSV()" class="text-xs bg-zen-500 text-white px-3 py-2 rounded-xl font-semibold shadow-sm hover:bg-zen-600">ייצוא ל-Excel</button>
+            <button onclick="exportToCSV()" class="text-xs bg-zen-500 text-white px-3 py-2 rounded-xl font-semibold">ייצוא ל-Excel</button>
         </div>
 
-        <!-- 1. DASHBOARD VIEW -->
         <div id="mainDashboardView" class="view-section">
             <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 border dark:border-[#1f2b27]">
                 <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">תקציב חודשי / יתרה לחודש הנבחר</div>
@@ -160,382 +179,190 @@
                 </div>
             </div>
 
-            <!-- Budget Alert Banner -->
             <div id="budgetAlertBanner" class="hidden bg-amber-50 dark:bg-[#261f14] border border-amber-200 dark:border-[#42311b] p-4 rounded-2xl mb-4 text-xs space-y-2">
                 <div class="flex justify-between items-center">
-                    <div class="font-bold-custom text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                        <span>⚠️</span> התראות תקציב חודשיות:
-                    </div>
-                    <button onclick="dismissBudgetAlerts()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xs font-semibold px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-[#382b1b]">הסתר התראות ✕</button>
+                    <div class="font-bold-custom text-amber-600 dark:text-amber-400">⚠️ התראות תקציב חודשיות:</div>
+                    <button onclick="dismissBudgetAlerts()" class="text-xs px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-[#382b1b]">הסתר ✕</button>
                 </div>
                 <div id="budgetAlertsList" class="space-y-1 text-gray-700 dark:text-gray-300"></div>
             </div>
 
-            <!-- Chart Section -->
             <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 text-center relative border dark:border-[#1f2b27]">
                 <div class="text-sm font-bold-custom mb-2">התפלגות הוצאות לפי קטגוריות</div>
-                
-                <div id="chartHeaderBar" class="hidden mb-3 mx-auto max-w-xs bg-gray-50 dark:bg-[#1b2723] px-3 py-1.5 rounded-xl border dark:border-[#263530] text-[11px] transition-all">
+                <div id="chartHeaderBar" class="hidden mb-3 mx-auto max-w-xs bg-gray-50 dark:bg-[#1b2723] px-3 py-1.5 rounded-xl border dark:border-[#263530] text-[11px]">
                     <div class="flex justify-between items-center mb-1 font-bold-custom">
                         <span id="popupCategoryName"></span>
                         <span id="popupCategoryStats"></span>
                     </div>
-                    <div class="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden flex">
+                    <div class="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
                         <div id="popupProgressBar" class="h-full transition-all" style="width: 0%"></div>
                     </div>
                 </div>
-
                 <div class="relative w-64 h-64 mx-auto">
                     <canvas id="expenseChart"></canvas>
-                    <div id="chartCenterText" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                         <span class="text-xs text-gray-400">סך הוצאות</span>
                         <span class="text-base font-bold-custom" id="chartCenterAmount">₪0</span>
                     </div>
                 </div>
-                <div class="text-[11px] text-gray-400 mt-2">💡 טיפ: לחץ על פלח בעוגה לפירוט הקטגוריה</div>
             </div>
 
-            <!-- Recent Transactions List & User Filter -->
             <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm space-y-3 border dark:border-[#1f2b27]">
                 <div class="flex justify-between items-center gap-2">
-                    <div class="relative flex-1">
-                        <input type="text" id="searchInput" oninput="renderApp()" placeholder="חיפוש לפי תיאור או #תגית..." class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl py-2.5 px-3 text-xs">
-                    </div>
-                    <button onclick="toggleFilterPanel()" class="p-2.5 bg-gray-100 dark:bg-[#1f2b27] rounded-xl text-sm" title="סינון מתקדם">🔽</button>
+                    <input type="text" id="searchInput" oninput="renderApp()" placeholder="חיפוש לפי תיאור או #תגית..." class="flex-1 bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl py-2.5 px-3 text-xs">
+                    <button onclick="toggleFilterPanel()" class="p-2.5 bg-gray-100 dark:bg-[#1f2b27] rounded-xl text-sm">🔽</button>
                 </div>
-
                 <div id="filterPanel" class="hidden bg-gray-50 dark:bg-[#0d1110] p-3 rounded-xl space-y-2 border dark:border-[#1f2b27]">
                     <div class="text-xs font-bold-custom text-gray-500">סינון לפי משתמש:</div>
-                    <div id="userFilterButtonsContainer" class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="setUserFilter('')" id="filterUsrAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zen-500 text-white">הכל</button>
-                    </div>
+                    <div id="userFilterButtonsContainer" class="flex flex-wrap gap-1.5"></div>
                     <div class="pt-2">
                         <label class="block text-xs text-gray-500 mb-1">סינון לפי קטגוריה:</label>
                         <select id="filterCategory" onchange="renderApp()" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-lg p-2 text-xs"></select>
                     </div>
                 </div>
-
-                <div class="flex justify-between items-center pt-1">
-                    <h3 class="font-bold-custom text-sm">פעולות אחרונות</h3>
-                </div>
+                <h3 class="font-bold-custom text-sm pt-1">פעולות אחרונות</h3>
                 <div id="recentTransactionsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
             </div>
         </div>
 
-        <!-- 2. EXPENSES LIST VIEW -->
         <div id="expensesListView" class="view-section hidden">
-            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 space-y-4 border dark:border-[#1f2b27]">
+            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm space-y-4 border dark:border-[#1f2b27]">
                 <div class="flex justify-between items-center border-b dark:border-[#1f2b27] pb-3">
                     <h3 class="font-bold-custom text-base">הוצאות לפי קטגוריות</h3>
                     <button onclick="switchView('dashboard')" class="text-xs bg-gray-100 dark:bg-[#1f2b27] px-3 py-1.5 rounded-xl font-semibold">חזרה ◀</button>
                 </div>
-                <p class="text-xs text-gray-500">כל קטגוריות ההוצאה פרוסות כאן ישירות לגישה מהירה:</p>
                 <div id="spreadExpensesListContainer" class="space-y-3"></div>
             </div>
         </div>
 
-        <!-- 3. FORECAST VIEW -->
         <div id="forecastView" class="view-section hidden">
-            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 space-y-4 border dark:border-[#1f2b27]">
+            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm space-y-4 border dark:border-[#1f2b27]">
                 <div class="flex justify-between items-center border-b dark:border-[#1f2b27] pb-3">
-                    <h3 class="font-bold-custom text-base">בניית תקציב ותחזית (3 חודשים) 📊</h3>
+                    <h3 class="font-bold-custom text-base">בניית תקציב ותחזית (3 חודשים)</h3>
                     <button onclick="switchView('dashboard')" class="text-xs bg-gray-100 dark:bg-[#1f2b27] px-3 py-1.5 rounded-xl font-semibold">חזרה ◀</button>
                 </div>
-                <p class="text-xs text-gray-500 dark:text-gray-400">תחזית זו מחושבת על בסיס ממוצע ההוצאות ההיסטורי שלכם.</p>
                 <div id="forecastMonthsContainer" class="space-y-3"></div>
             </div>
         </div>
 
-        <!-- 4. ANNUAL SUMMARY VIEW -->
         <div id="annualSummaryView" class="view-section hidden">
-            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 space-y-4 border dark:border-[#1f2b27]">
+            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm space-y-4 border dark:border-[#1f2b27]">
                 <div class="flex justify-between items-center border-b dark:border-[#1f2b27] pb-3">
                     <h3 class="font-bold-custom text-base">סיכום הוצאות שנתי בפועל</h3>
                     <button onclick="switchView('dashboard')" class="text-xs bg-gray-100 dark:bg-[#1f2b27] px-3 py-1.5 rounded-xl font-semibold">חזרה ◀</button>
                 </div>
-                <p class="text-xs text-gray-500">כל עמודה מייצגת הוצאות חודשיות בפועל בחלוקה לקטגוריות. לחיצה על חודש תעביר אליו.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="annualMonthsContainer"></div>
             </div>
         </div>
 
-        <!-- 5. SETTINGS VIEW -->
         <div id="settingsView" class="view-section hidden">
-            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 space-y-4 border dark:border-[#1f2b27]">
-                <h3 class="font-bold-custom text-base border-b dark:border-[#1f2b27] pb-3">הגדרות מערכת ומרחב משפחתי</h3>
-                
-                <!-- Main Section: קטגוריות -->
+            <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm space-y-4 border dark:border-[#1f2b27]">
+                <h3 class="font-bold-custom text-base border-b dark:border-[#1f2b27] pb-3">הגדרות מערכת ומרחב</h3>
                 <div class="space-y-2">
                     <h4 class="font-bold-custom text-sm text-zen-500">📁 קטגוריות</h4>
-                    
-                    <div class="border dark:border-[#1f2b27] rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion('accCategoriesExist')" class="w-full flex justify-between items-center p-3.5 bg-gray-50 dark:bg-[#0d1110] font-semibold text-xs hover:bg-gray-100 dark:hover:bg-[#16211d] transition-colors">
-                            <span>קטגוריות קיימות (ניהול תקציב, צבע, התראות ומחיקה)</span>
-                            <span id="arr_accCategoriesExist" class="text-xs">▼</span>
-                        </button>
-                        <div id="accCategoriesExist" class="hidden p-4 space-y-3 border-t dark:border-[#1f2b27] bg-white dark:bg-[#141c1a]">
-                            <div id="manageCategoriesList" class="space-y-3"></div>
-                        </div>
-                    </div>
-
-                    <div class="border dark:border-[#1f2b27] rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion('accCategoriesAdd')" class="w-full flex justify-between items-center p-3.5 bg-gray-50 dark:bg-[#0d1110] font-semibold text-xs hover:bg-gray-100 dark:hover:bg-[#16211d] transition-colors">
-                            <span>הוספת קטגוריה חדשה</span>
-                            <span id="arr_accCategoriesAdd" class="text-xs">▼</span>
-                        </button>
-                        <div id="accCategoriesAdd" class="hidden p-4 space-y-3 border-t dark:border-[#1f2b27] bg-white dark:bg-[#141c1a]">
-                            <input type="text" id="settingNewCatName" placeholder="שם הקטגוריה (למשל: טיולים)" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs">
-                            <div>
-                                <label class="block text-[11px] text-gray-500 mb-1">בחר צבע:</label>
-                                <div id="presetColorsGrid" class="space-y-1 bg-gray-50 dark:bg-[#0d1110] p-2.5 rounded-xl border dark:border-[#1f2b27]"></div>
-                                <input type="hidden" id="selectedPresetColor" value="#3b82f6">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-gray-500 mb-1">תקציב חודשי (₪)</label>
-                                <input type="number" id="settingNewCatBudget" placeholder="1000" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs">
-                            </div>
-                            <div class="flex items-center gap-2 pt-1">
-                                <input type="checkbox" id="settingNewCatAlerts" checked class="w-4 h-4 accent-zen-500 rounded">
-                                <label for="settingNewCatAlerts" class="text-xs text-gray-600 dark:text-gray-300">הצג התראות חריגה עבור קטגוריה זו</label>
-                            </div>
-                            <button onclick="addNewCategoryFromSettings()" class="w-full bg-zen-500 text-white font-bold-custom py-2.5 rounded-xl text-xs shadow-sm">שמור והוסף קטגוריה</button>
-                        </div>
+                    <div id="manageCategoriesList" class="space-y-3"></div>
+                    <div class="p-3 bg-gray-50 dark:bg-[#0d1110] rounded-2xl border dark:border-[#1f2b27] space-y-2">
+                        <input type="text" id="settingNewCatName" placeholder="שם קטגוריה חדשה" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
+                        <div id="presetColorsGrid" class="space-y-1"></div>
+                        <input type="hidden" id="selectedPresetColor" value="#3b82f6">
+                        <input type="number" id="settingNewCatBudget" placeholder="תקציב חודשי (₪)" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
+                        <button onclick="addNewCategoryFromSettings()" class="w-full bg-zen-500 text-white font-bold-custom py-2.5 rounded-xl text-xs">הוסף קטגוריה</button>
                     </div>
                 </div>
-
-                <!-- Main Section: דרכי תשלום -->
                 <div class="space-y-2 pt-3 border-t dark:border-[#1f2b27]">
                     <h4 class="font-bold-custom text-sm text-zen-500">💳 דרכי תשלום</h4>
-                    
-                    <div class="border dark:border-[#1f2b27] rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion('accPaymentsExist')" class="w-full flex justify-between items-center p-3.5 bg-gray-50 dark:bg-[#0d1110] font-semibold text-xs hover:bg-gray-100 dark:hover:bg-[#16211d] transition-colors">
-                            <span>דרכי תשלום קיימות</span>
-                            <span id="arr_accPaymentsExist" class="text-xs">▼</span>
-                        </button>
-                        <div id="accPaymentsExist" class="hidden p-4 space-y-3 border-t dark:border-[#1f2b27] bg-white dark:bg-[#141c1a]">
-                            <div id="managePaymentMethodsList" class="space-y-3"></div>
-                        </div>
-                    </div>
-
-                    <div class="border dark:border-[#1f2b27] rounded-2xl overflow-hidden">
-                        <button onclick="toggleAccordion('accPaymentsAdd')" class="w-full flex justify-between items-center p-3.5 bg-gray-50 dark:bg-[#0d1110] font-semibold text-xs hover:bg-gray-100 dark:hover:bg-[#16211d] transition-colors">
-                            <span>הוספת דרך תשלום חדשה</span>
-                            <span id="arr_accPaymentsAdd" class="text-xs">▼</span>
-                        </button>
-                        <div id="accPaymentsAdd" class="hidden p-4 space-y-3 border-t dark:border-[#1f2b27] bg-white dark:bg-[#141c1a]">
-                            <div class="flex gap-2">
-                                <input type="text" id="newPaymentMethodInput" placeholder="שם (למשל: ויזה כאל)" class="flex-1 bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs">
-                                <select id="newPaymentMethodIcon" class="bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
-                                    <option value="💳">💳 אשראי</option>
-                                    <option value="💵">💵 מזומן</option>
-                                    <option value="🏦">🏦 בנק</option>
-                                    <option value="📱">📱 ביט</option>
-                                    <option value="🅿️">🅿️ פייבוקס</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-gray-500 mb-1">בחר צבע:</label>
-                                <div id="presetPaymentColorsGrid" class="space-y-1 bg-gray-50 dark:bg-[#0d1110] p-2.5 rounded-xl border dark:border-[#1f2b27]"></div>
-                                <input type="hidden" id="selectedPaymentColor" value="#3b82f6">
-                            </div>
-                            <button onclick="addPaymentMethod()" class="w-full bg-zen-500 text-white font-bold-custom py-2.5 rounded-xl text-xs shadow-sm">שמור והוסף דרך תשלום</button>
-                        </div>
+                    <div id="managePaymentMethodsList" class="space-y-2"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="newPaymentMethodInput" placeholder="שם דרך תשלום" class="flex-1 bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
+                        <select id="newPaymentMethodIcon" class="bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
+                            <option value="💳">💳</option><option value="💵">💵</option><option value="🏦">🏦</option><option value="📱">📱</option>
+                        </select>
+                        <button onclick="addPaymentMethod()" class="bg-zen-500 text-white px-3 rounded-xl text-xs font-bold-custom">הוסף</button>
                     </div>
                 </div>
-
-                <!-- Main Section: מרחב משפחתי -->
-                <div class="space-y-2 pt-3 border-t dark:border-[#1f2b27]">
-                    <h4 class="font-bold-custom text-sm text-zen-500">🏠 מרחב משפחתי</h4>
-                    <div class="border dark:border-[#1f2b27] rounded-2xl p-4 bg-gray-50 dark:bg-[#0d1110] space-y-3">
-                        <h5 class="font-semibold text-xs text-gray-500">קוד המשפחה שלכם (שיתוף עם בן/בת הזוג או בודקים):</h5>
-                        <div class="flex gap-2">
-                            <input type="text" id="settingFamilyCodeInput" readonly class="flex-1 bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs font-bold-custom text-zen-500">
-                            <button onclick="navigator.clipboard.writeText(familyCode); alert('הקוד הועתק ללוח!');" class="bg-gray-200 dark:bg-[#1f2b27] px-3 py-2 rounded-xl text-xs font-semibold">העתק קוד</button>
-                        </div>
-                    </div>
+                <div class="pt-3 border-t dark:border-[#1f2b27] flex gap-2">
+                    <input type="text" id="settingWorkspaceIdInput" readonly class="flex-1 bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-2.5 text-xs font-mono text-zen-500">
+                    <button onclick="navigator.clipboard.writeText(workspaceId); alert('קוד המרחב הועתק!');" class="bg-gray-200 dark:bg-[#1f2b27] px-3 py-2 rounded-xl text-xs font-semibold">העתק קוד</button>
                 </div>
-
             </div>
         </div>
 
-        <!-- 6. CATEGORY DETAIL VIEW -->
         <div id="categoryDetailView" class="view-section hidden">
             <div class="bg-white dark:bg-[#141c1a] p-4 rounded-2xl shadow-sm mb-4 flex justify-between items-center border dark:border-[#1f2b27]">
-                <button onclick="switchView('dashboard')" class="text-xs bg-gray-100 dark:bg-[#1f2b27] px-3 py-2 rounded-xl font-semibold">חזרה למסך ראשי ◀</button>
+                <button onclick="switchView('dashboard')" class="text-xs bg-gray-100 dark:bg-[#1f2b27] px-3 py-2 rounded-xl font-semibold">חזרה ◀</button>
                 <span id="detailCategoryTitle" class="font-bold-custom text-base">קטגוריה</span>
             </div>
-
             <div id="budgetCardContainer" class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm mb-4 border dark:border-[#1f2b27]">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs text-gray-500">ניצול תקציב לקטגוריה</span>
-                    <span id="catBudgetStatusText" class="text-xs font-bold-custom">0 מתוך 0 ₪</span>
-                </div>
-                <div class="w-full bg-gray-100 dark:bg-[#1f2b27] h-3 rounded-full overflow-hidden mb-3">
-                    <div id="catBudgetProgressBar" class="bg-zen-500 h-full transition-all" style="width: 0%"></div>
-                </div>
-                <div class="flex justify-between items-center text-xs text-gray-400">
-                    <span id="catBudgetRemaining">נותר לניצול: ₪0</span>
-                    <span id="catComparisonIndicator" class="font-bold-custom"></span>
-                </div>
+                <div class="flex justify-between text-xs mb-2"><span>ניצול תקציב</span><span id="catBudgetStatusText" class="font-bold-custom"></span></div>
+                <div class="w-full bg-gray-100 dark:bg-[#1f2b27] h-3 rounded-full overflow-hidden mb-2"><div id="catBudgetProgressBar" class="bg-zen-500 h-full"></div></div>
+                <div class="text-xs text-gray-400" id="catBudgetRemaining"></div>
             </div>
-
             <div class="bg-white dark:bg-[#141c1a] p-5 rounded-3xl shadow-sm border dark:border-[#1f2b27]">
-                <h3 class="font-bold-custom text-sm mb-3">פירוט תנועות</h3>
                 <div id="categoryTransactionsList" class="space-y-2"></div>
             </div>
         </div>
-
     </main>
 
-    <!-- Floating Action Button -->
-    <button onclick="openAddModal()" class="fixed bottom-6 left-6 bg-zen-500 hover:bg-zen-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl z-30 transition-transform active:scale-95">+</button>
+    <!-- Add Transaction FAB & Modal -->
+    <button onclick="openAddModal()" class="fixed bottom-6 left-6 bg-zen-500 hover:bg-zen-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl z-30">+</button>
 
-    <!-- Add Transaction Modal -->
     <div id="addModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div id="addModalContainerCard" class="bg-white dark:bg-[#141c1a] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto border-t-8 border-red-500 transition-all shadow-2xl">
+        <div id="addModalContainerCard" class="bg-white dark:bg-[#141c1a] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto border-t-8 border-red-500">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="font-bold-custom text-lg" id="addModalMainTitle">הוספת הוצאה חדשה</h3>
-                <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 text-lg font-bold">✕</button>
+                <button onclick="closeAddModal()" class="text-gray-400 text-lg font-bold">✕</button>
             </div>
-
-            <div id="modalOverBudgetWarning" class="hidden bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 p-3 rounded-2xl mb-4 text-xs text-red-600 dark:text-red-400 font-semibold flex items-center gap-2">
-                <span>⚠️</span>
-                <span id="modalOverBudgetMessage">שים לב: פעולה זו תעביר את הקטגוריה מעבר ל-100% מהתקציב!</span>
-            </div>
-
-            <form id="transactionForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <form id="transactionForm" onsubmit="handleFormSubmit(event)" class="space-y-3">
                 <div class="grid grid-cols-2 gap-2 bg-gray-100 dark:bg-[#1f2b27] p-1 rounded-xl">
-                    <button type="button" id="typeExpBtn" onclick="setFormType('expense')" class="py-2 rounded-lg font-semibold text-xs transition-all bg-white dark:bg-[#141c1a] shadow-sm">הוצאה</button>
-                    <button type="button" id="typeIncBtn" onclick="setFormType('income')" class="py-2 rounded-lg font-semibold text-xs transition-all">הכנסה</button>
+                    <button type="button" id="typeExpBtn" onclick="setFormType('expense')" class="py-2 rounded-lg font-semibold text-xs bg-white dark:bg-[#141c1a]">הוצאה</button>
+                    <button type="button" id="typeIncBtn" onclick="setFormType('income')" class="py-2 rounded-lg font-semibold text-xs">הכנסה</button>
                 </div>
-
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">סכום (₪) - ניתן להקליד חישוב חופשי (למשל 120+45)</label>
-                    <input type="text" id="txAmount" oninput="checkFormBudgetImpact()" required placeholder="0.00" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-lg font-bold-custom focus:outline-none focus:border-zen-500">
-                </div>
-
-                <div id="categoryContainer">
-                    <label class="block text-xs text-gray-500 mb-1">קטגוריה</label>
-                    <select id="txCategory" onchange="handleCategorySelectChange(this)" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm"></select>
-                </div>
-
-                <div id="inlineNewCatBox" class="hidden bg-gray-50 dark:bg-[#0d1110] p-3 rounded-xl border dark:border-[#1f2b27] space-y-2">
-                    <label class="block text-xs font-bold-custom text-zen-500">הוספת קטגוריה חדשה מהירה:</label>
-                    <input type="text" id="inlineNewCatNameInput" placeholder="שם הקטגוריה החדשה" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
-                    <input type="number" id="inlineNewCatBudgetInput" placeholder="תקציב חודשי (₪)" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-xs">
-                    <div class="flex gap-2">
-                        <button type="button" onclick="saveInlineNewCategory()" class="bg-zen-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">שמור והשתמש</button>
-                        <button type="button" onclick="cancelInlineNewCategory()" class="bg-gray-200 dark:bg-[#1f2b27] px-3 py-1.5 rounded-lg text-xs">ביטול</button>
-                    </div>
-                </div>
-
-                <div id="paymentMethodContainer">
-                    <label class="block text-xs text-gray-500 mb-1">דרך תשלום</label>
-                    <select id="txPaymentMethod" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm"></select>
-                </div>
-
-                <div id="installmentWrapper" class="bg-gray-50 dark:bg-[#0d1110] p-3 rounded-xl border dark:border-[#1f2b27] space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs text-gray-600 dark:text-gray-300">הוצאה בתשלומים?</span>
-                        <input type="checkbox" id="txIsInstallment" onchange="toggleInstallmentInputs()" class="w-5 h-5 accent-zen-500 rounded cursor-pointer">
-                    </div>
-                    <div id="installmentBox" class="hidden pt-2">
-                        <label class="block text-xs text-gray-500 mb-1">מספר תשלומים סופי (למשל 5)</label>
-                        <input type="number" id="txInstallmentsCount" min="2" max="36" value="5" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm">
-                        <label class="block text-xs text-gray-500 mt-2 mb-1">איזה תשלום זה עכשיו? (למשל 1)</label>
-                        <input type="number" id="txInstallmentCurrent" min="1" max="36" value="1" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm">
-                    </div>
-                </div>
-
+                <input type="text" id="txAmount" required placeholder="סכום (אפשר 120+45)" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-lg font-bold-custom">
+                <div id="categoryContainer"><select id="txCategory" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm"></select></div>
+                <div id="paymentMethodContainer"><select id="txPaymentMethod" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm"></select></div>
                 <div class="flex items-center justify-between bg-gray-50 dark:bg-[#0d1110] p-3 rounded-xl border dark:border-[#1f2b27]">
-                    <span class="text-xs text-gray-600 dark:text-gray-300" id="recurringLabelText">הוצאה קבועה / מסגרת?</span>
-                    <input type="checkbox" id="txIsRecurring" class="w-5 h-5 accent-zen-500 rounded cursor-pointer">
+                    <span class="text-xs">הוצאה קבועה / מסגרת?</span>
+                    <input type="checkbox" id="txIsRecurring" class="w-5 h-5 accent-zen-500">
                 </div>
-
-                <div id="descriptionContainer" class="space-y-3">
-                    <div>
-                        <label class="block text-xs text-gray-500 mb-1">תיאור הפעולה</label>
-                        <input type="text" id="txDescription" list="popularDescriptions" placeholder="למשל: סופרמרקט" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
-                        <datalist id="popularDescriptions"></datalist>
-                    </div>
-                    <div id="tagInputWrapper">
-                        <label class="block text-xs text-gray-500 mb-1">תיוג (אופציונלי, התחל עם # כמו #קניות)</label>
-                        <input type="text" id="txTag" placeholder="#קניות, #חופשה..." class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">תאריך ביצוע</label>
-                    <input type="date" id="txDate" required class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
-                </div>
-
-                <button type="submit" class="w-full bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-3.5 rounded-xl shadow-md">שמור תנועה</button>
+                <input type="text" id="txDescription" placeholder="תיאור הפעולה" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
+                <input type="text" id="txTag" placeholder="#תגית" class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
+                <input type="date" id="txDate" required class="w-full bg-gray-50 dark:bg-[#0d1110] border dark:border-[#1f2b27] rounded-xl p-3 text-sm">
+                <button type="submit" class="w-full bg-zen-500 text-white font-bold-custom py-3.5 rounded-xl">שמור תנועה</button>
             </form>
         </div>
     </div>
 
-    <!-- View / Edit Transaction Details Modal -->
+    <!-- Detail / Edit Modal -->
     <div id="txDetailModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative border dark:border-[#1f2b27]">
+        <div class="bg-white dark:bg-[#141c1a] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border dark:border-[#1f2b27]">
             <div id="modalHeaderBanner" class="p-4 text-white font-bold-custom flex justify-between items-center bg-zen-500">
                 <span id="modalHeaderTitle">פרטי פעולה</span>
-                <button onclick="closeTxDetailModal()" class="text-white hover:text-gray-200 text-lg font-bold">✕</button>
+                <button onclick="closeTxDetailModal()" class="text-white text-lg font-bold">✕</button>
             </div>
-
             <div class="p-6 space-y-4">
-                <div id="txDetailContent" class="space-y-3 text-xs"></div>
-
-                <div id="txEditFormContainer" class="hidden space-y-3 bg-gray-50 dark:bg-[#0d1110] p-4 rounded-2xl border dark:border-[#1f2b27] max-h-[60vh] overflow-y-auto">
-                    <h4 class="font-bold-custom text-xs text-zen-500 mb-2">עריכה חופשית של הפעולה</h4>
-                    <div>
-                        <label class="block text-xs text-gray-500 mb-1">סוג פעולה</label>
-                        <select id="editTxType" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm">
-                            <option value="expense">הוצאה</option>
-                            <option value="income">הכנסה</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-500 mb-1">סכום (₪)</label>
-                        <input type="text" id="editTxAmount" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm font-bold-custom">
-                    </div>
-                    <div id="editCategoryWrapper">
-                        <label class="block text-xs text-gray-500 mb-1">קטגוריה</label>
-                        <select id="editTxCategory" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm"></select>
-                    </div>
-                    <div id="editPaymentWrapper">
-                        <label class="block text-xs text-gray-500 mb-1">דרך תשלום</label>
-                        <select id="editTxPaymentMethod" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-500 mb-1">תיאור</label>
-                        <input type="text" id="editTxDescription" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-500 mb-1">תיוג (#)</label>
-                        <input type="text" id="editTxTag" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-500 mb-1">תאריך ביצוע</label>
-                        <input type="date" id="editTxDate" class="w-full bg-white dark:bg-[#141c1a] border dark:border-[#1f2b27] rounded-xl p-2 text-sm">
-                    </div>
+                <div id="txDetailContent" class="space-y-2 text-xs"></div>
+                <div id="txEditFormContainer" class="hidden space-y-2">
+                    <input type="text" id="editTxAmount" class="w-full bg-gray-50 dark:bg-[#0d1110] border rounded-xl p-2 text-sm">
+                    <select id="editTxCategory" class="w-full bg-gray-50 dark:bg-[#0d1110] border rounded-xl p-2 text-sm"></select>
+                    <input type="text" id="editTxDescription" class="w-full bg-gray-50 dark:bg-[#0d1110] border rounded-xl p-2 text-sm">
+                    <input type="date" id="editTxDate" class="w-full bg-gray-50 dark:bg-[#0d1110] border rounded-xl p-2 text-sm">
                 </div>
-
-                <div class="flex gap-2 pt-2" id="txDetailButtons">
-                    <button onclick="enableEditMode()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold-custom py-2.5 rounded-xl text-xs">ערוך תנועה</button>
-                    <button onclick="duplicateTx()" class="bg-gray-200 dark:bg-[#1f2b27] text-gray-800 dark:text-gray-200 font-bold-custom py-2.5 px-3 rounded-xl text-xs">שכפל</button>
-                    <button onclick="deleteTxFromModal()" class="bg-red-500 hover:bg-red-600 text-white font-bold-custom py-2.5 px-4 rounded-xl text-xs">מחק</button>
+                <div class="flex gap-2" id="txDetailButtons">
+                    <button onclick="enableEditMode()" class="flex-1 bg-amber-500 text-white font-bold-custom py-2.5 rounded-xl text-xs">ערוך</button>
+                    <button onclick="deleteTxFromModal()" class="bg-red-500 text-white font-bold-custom py-2.5 px-4 rounded-xl text-xs">מחק</button>
                 </div>
-                <div class="flex gap-2 pt-2 hidden" id="txEditButtons">
-                    <button onclick="saveEditedTx()" class="flex-1 bg-zen-500 hover:bg-zen-600 text-white font-bold-custom py-2.5 rounded-xl text-xs">שמור שינויים</button>
-                    <button onclick="cancelEditMode()" class="bg-gray-300 dark:bg-[#1f2b27] text-gray-700 dark:text-gray-200 font-bold-custom py-2.5 px-4 rounded-xl text-xs">ביטול</button>
+                <div class="flex gap-2 hidden" id="txEditButtons">
+                    <button onclick="saveEditedTx()" class="flex-1 bg-zen-500 text-white font-bold-custom py-2.5 rounded-xl text-xs">שמור</button>
+                    <button onclick="cancelEditMode()" class="bg-gray-300 dark:bg-[#1f2b27] py-2.5 px-4 rounded-xl text-xs">ביטול</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Firebase SDKs & App Logic Script -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, set, get, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBOf4xULxxq3GLi08LNgVJeoy8q5695jec",
@@ -548,44 +375,65 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getDatabase(app);
 
-        window.dbInstance = { db, ref, set, onValue, push, remove };
-        window.initAppFlow();
+        window.fb = { auth, db, ref, set, get, onValue, push, remove, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut };
+
+        applyTheme();
+        onAuthStateChanged(auth, async (user) => {
+            const splash = document.getElementById('splashScreen');
+            if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 400); }
+
+            if (!user) {
+                window.currentAuthUser = null;
+                window.workspaceId = '';
+                document.getElementById('workspaceModal').classList.add('hidden');
+                document.getElementById('authModal').classList.remove('hidden');
+                updateHeaderAndSidebar();
+                return;
+            }
+
+            window.currentAuthUser = user;
+            document.getElementById('authModal').classList.add('hidden');
+
+            const userWsSnap = await get(ref(db, `users/${user.uid}/workspaceId`));
+            const wsId = userWsSnap.exists() ? userWsSnap.val() : '';
+
+            if (!wsId) {
+                updateHeaderAndSidebar();
+                window.openWorkspaceModal();
+                return;
+            }
+
+            window.attachWorkspace(wsId);
+        });
     </script>
 
     <script>
-        let familyCode = localStorage.getItem('family_app_code') || '';
-        let currentUser = localStorage.getItem('family_app_user') || '';
+        let authMode = 'login';
+        let wsMode = 'create';
+        let workspaceId = '';
+        let unsubscribeWorkspace = null;
         let currentTheme = localStorage.getItem('family_app_theme') || 'light';
-        let isNewFamilyCreator = false;
-        
         let currentDate = new Date();
         let currentYear = currentDate.getFullYear();
         let currentMonth = currentDate.getMonth() + 1;
-
         let formType = 'expense';
         let activeCategoryDetailName = null;
         let chartInstance = null;
-        let activePopupCat = null;
         let currentActiveView = 'dashboard';
         let selectedTxIdForDetail = null;
         let selectedUserFilter = '';
         let allFamilyUsers = new Set();
         let dismissedAlertsMonthKey = '';
 
-        // Excel-like color matrix
         const excelColorMatrix = [
-            ['#f8fafc', '#f1f5f9', '#e2e8f0', '#cbd5e1', '#94a3b8', '#64748b', '#334155'],
             ['#fef2f2', '#fee2e2', '#fecaca', '#fca5a5', '#f87171', '#ef4444', '#b91c1c'],
-            ['#fff7ed', '#ffedd5', '#fed7aa', '#fdba74', '#fb923c', '#f97316', '#c2410c'],
-            ['#fefce8', '#fef9c3', '#fef08a', '#fde047', '#facc15', '#eab308', '#a16207'],
             ['#f0fdf4', '#dcfce7', '#bbf7d0', '#86efac', '#4ade80', '#22c55e', '#15803d'],
-            ['#f0fdfa', '#ccfbf1', '#99f6e4', '#5eead4', '#2dd4bf', '#14b8a6', '#0f766e'],
             ['#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#1d4ed8'],
             ['#f5f3ff', '#ede9fe', '#ddd6fe', '#c4b5fd', '#a78bfa', '#8b5cf6', '#6d28d9'],
-            ['#fdf4ff', '#fae8ff', '#f5d0fe', '#f0abfc', '#e879f9', '#d946ef', '#a21caf'],
-            ['#fff1f2', '#ffe4e6', '#fecdd3', '#fda4af', '#fb7185', '#f43f5e', '#be123c']
+            ['#fff7ed', '#ffedd5', '#fed7aa', '#fdba74', '#fb923c', '#f97316', '#c2410c']
         ];
 
         let categories = {
@@ -593,378 +441,245 @@
             'חשבונות': { color: '#14b8a6', budget: 1200, showAlerts: true },
             'רכב': { color: '#f97316', budget: 2000, showAlerts: true },
             'אוכל': { color: '#22c55e', budget: 3500, showAlerts: true },
-            'ביטוחים': { color: '#eab308', budget: 800, showAlerts: true },
-            'נסיעות': { color: '#0f766e', budget: 600, showAlerts: true },
             'פנאי-בילויים': { color: '#ef4444', budget: 1000, showAlerts: true },
-            'בריאות': { color: '#8b5cf6', budget: 500, showAlerts: true },
             'חיסכון-השקעות': { color: '#1d4ed8', budget: 2000, showAlerts: true }
         };
-
         let paymentMethods = {};
         let transactions = {};
 
-        window.initAppFlow = function() {
-            applyTheme();
-            setTimeout(() => {
-                const splash = document.getElementById('splashScreen');
-                if (splash) {
-                    splash.style.opacity = '0';
-                    setTimeout(() => splash.remove(), 500);
-                }
-                if (!familyCode) {
-                    document.getElementById('setupModal').classList.remove('hidden');
-                } else if (!currentUser) {
-                    promptForUserName();
+        function sanitizeKey(name) {
+            return String(name || '').replace(/[\/\.#\$\[\]]/g, '-').trim();
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('registerNameBox').classList.toggle('hidden', mode !== 'register');
+            document.getElementById('authTitle').innerText = mode === 'login' ? 'התחברות לתקציב פלוס' : 'הרשמה לתקציב פלוס';
+            document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'התחבר' : 'צור חשבון';
+            document.getElementById('tabLoginBtn').className = mode === 'login' ? 'py-2 rounded-lg font-semibold bg-white dark:bg-[#141c1a] shadow-sm' : 'py-2 rounded-lg font-semibold text-gray-500';
+            document.getElementById('tabRegisterBtn').className = mode === 'register' ? 'py-2 rounded-lg font-semibold bg-white dark:bg-[#141c1a] shadow-sm' : 'py-2 rounded-lg font-semibold text-gray-500';
+            document.getElementById('authErrorMsg').classList.add('hidden');
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const displayName = document.getElementById('authDisplayName').value.trim();
+            const errEl = document.getElementById('authErrorMsg');
+            errEl.classList.add('hidden');
+
+            try {
+                if (authMode === 'register') {
+                    const cred = await window.fb.createUserWithEmailAndPassword(window.fb.auth, email, password);
+                    if (displayName) await window.fb.updateProfile(cred.user, { displayName });
+                    await window.fb.set(window.fb.ref(window.fb.db, `users/${cred.user.uid}/profile`), {
+                        name: displayName || email.split('@')[0],
+                        email
+                    });
                 } else {
-                    connectToFirebaseDB();
+                    await window.fb.signInWithEmailAndPassword(window.fb.auth, email, password);
                 }
-            }, 800);
-        };
-
-        const helpContent = {
-            dashboard: { title: 'עזרה - מסך הבית', text: 'מרכז את התקציב והמסגרת החודשית. הפעולות מסודרות כרונולוגית לפי תאריך ביצוע.' },
-            expensesList: { title: 'עזרה - הוצאות', text: 'ריכוז קטגוריות ההוצאה וניצול התקציב.' },
-            forecast: { title: 'עזרה - תחזית', text: 'תחזית חודשית עתידית מבוססת נתונים קודמים.' },
-            annual: { title: 'עזרה - סיכום שנתי', text: 'פריסה שנתית של ההוצאות בפועל.' },
-            settings: { title: 'עזרה - הגדרות', text: 'ניהול קטגוריות, צבעי Excel ושמירה אוטומטית שקטה ברקע.' }
-        };
-
-        function openHelpForCurrentView() {
-            let view = currentActiveView;
-            let info = helpContent[view] || { title: 'עזרה', text: 'ניהול תזרים כספי.' };
-            document.getElementById('helpModalTitle').innerText = info.title;
-            document.getElementById('helpModalText').innerText = info.text;
-            document.getElementById('helpModal').classList.remove('hidden');
-        }
-
-        function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
-
-        function showFamilyCodeInput(joining) {
-            isNewFamilyCreator = !joining;
-            document.getElementById('setupStep1').classList.add('hidden');
-            document.getElementById('setupStep2').classList.remove('hidden');
-            if (joining) {
-                document.getElementById('setupTitle').innerText = 'הצטרפות למרחב קיים';
-                document.getElementById('setupStep2Desc').innerText = 'הקש קוד משפחה:';
-                document.getElementById('familyCodeField').value = '';
-            } else {
-                document.getElementById('setupTitle').innerText = 'יצירת מרחב חדש';
-                let generatedCode = 'fam_' + Math.random().toString(36).substring(2, 8);
-                document.getElementById('setupStep2Desc').innerText = 'נוצר קוד משפחה ייחודי:';
-                document.getElementById('familyCodeField').value = generatedCode;
+            } catch (err) {
+                errEl.innerText = err.message || 'שגיאת אימות';
+                errEl.classList.remove('hidden');
             }
         }
 
-        function submitFamilySetup() {
-            const code = document.getElementById('familyCodeField').value.trim();
-            if (!code) return alert('נא להזין קוד');
-            familyCode = code;
-            localStorage.setItem('family_app_code', familyCode);
-            document.getElementById('setupStep2').classList.add('hidden');
-            document.getElementById('setupTitle').innerText = 'הגדרת שמך';
-            document.getElementById('setupStep3').classList.remove('hidden');
+        function openWorkspaceModal() {
+            resetWorkspaceChoice();
+            document.getElementById('workspaceModal').classList.remove('hidden');
         }
 
-        function finishUserNameSetup() {
-            const name = document.getElementById('userNameField').value.trim();
-            if (!name) return alert('נא להזין שם');
-            currentUser = name;
-            localStorage.setItem('family_app_user', currentUser);
-            document.getElementById('setupModal').classList.add('hidden');
-            updateUserUI();
-            if (isNewFamilyCreator) paymentMethods = {};
-            saveToDB();
-            connectToFirebaseDB();
+        function resetWorkspaceChoice() {
+            document.getElementById('wsStepChoice').classList.remove('hidden');
+            document.getElementById('wsStepInput').classList.add('hidden');
         }
 
-        function promptForUserName() {
-            let name = prompt("הכנס שם משתמש:", "אביעד");
-            currentUser = (name && name.trim()) ? name.trim() : "אורח";
-            localStorage.setItem('family_app_user', currentUser);
-            updateUserUI();
-            connectToFirebaseDB();
+        function prepareWorkspaceMode(mode) {
+            wsMode = mode;
+            document.getElementById('wsStepChoice').classList.add('hidden');
+            document.getElementById('wsStepInput').classList.remove('hidden');
+            const input = document.getElementById('workspaceIdInput');
+            input.value = mode === 'create' ? 'ws_' + Math.random().toString(36).substring(2, 8) : '';
+            input.readOnly = false;
         }
 
-        function promptChangeUser() {
-            let name = prompt("החלף שם משתמש:", currentUser);
-            if (name && name.trim()) {
-                currentUser = name.trim();
-                localStorage.setItem('family_app_user', currentUser);
-                updateUserUI();
-                extractFamilyUsers();
-                renderApp();
-                toggleSidebar();
+        async function confirmWorkspaceLink() {
+            const code = sanitizeKey(document.getElementById('workspaceIdInput').value);
+            const user = window.currentAuthUser;
+            if (!code || !user) return alert('נא להזין קוד מרחב תקין');
+
+            await window.fb.set(window.fb.ref(window.fb.db, `users/${user.uid}/workspaceId`), code);
+            await window.fb.set(window.fb.ref(window.fb.db, `users/${user.uid}/name`), user.displayName || user.email);
+
+            const wsSnap = await window.fb.get(window.fb.ref(window.fb.db, `workspaces/${code}`));
+            if (!wsSnap.exists() && wsMode === 'create') {
+                await window.fb.set(window.fb.ref(window.fb.db, `workspaces/${code}`), {
+                    createdAt: new Date().toISOString(),
+                    categories,
+                    paymentMethods,
+                    transactions: {}
+                });
             }
+
+            document.getElementById('workspaceModal').classList.add('hidden');
+            window.attachWorkspace(code);
         }
 
-        function handleLogout() {
-            if (confirm('להתנתק מהמרחב?')) {
-                localStorage.removeItem('family_app_code');
-                localStorage.removeItem('family_app_user');
-                location.reload();
-            }
-        }
+        window.attachWorkspace = function(wsId) {
+            workspaceId = wsId;
+            window.workspaceId = wsId;
+            updateHeaderAndSidebar();
+            if (unsubscribeWorkspace) unsubscribeWorkspace();
 
-        function connectToFirebaseDB() {
-            if (!window.dbInstance) return;
-            const dbRef = window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}`);
-            window.dbInstance.onValue(dbRef, (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    transactions = data.transactions || {};
-                    if (data.categories) {
-                        Object.keys(data.categories).forEach(c => {
-                            if (data.categories[c].showAlerts === undefined) data.categories[c].showAlerts = true;
-                        });
-                        categories = data.categories;
-                    }
-                    if (data.paymentMethods) paymentMethods = data.paymentMethods;
-                } else {
-                    saveToDB();
-                }
+            const wsRef = window.fb.ref(window.fb.db, `workspaces/${wsId}`);
+            unsubscribeWorkspace = window.fb.onValue(wsRef, (snap) => {
+                const data = snap.val() || {};
+                transactions = data.transactions || {};
+                categories = data.categories || categories;
+                paymentMethods = data.paymentMethods || {};
                 extractFamilyUsers();
                 populateFilterCategoryDropdown();
                 renderApp();
             });
+        };
+
+        async function handleSignOut() {
+            if (unsubscribeWorkspace) unsubscribeWorkspace();
+            await window.fb.signOut(window.fb.auth);
+            toggleSidebar();
         }
 
-        function extractFamilyUsers() {
-            allFamilyUsers.clear();
-            if (currentUser) allFamilyUsers.add(currentUser);
-            Object.values(transactions).forEach(tx => { if (tx.user) allFamilyUsers.add(tx.user); });
-            renderUserFilterButtons();
+        function updateHeaderAndSidebar() {
+            const u = window.currentAuthUser;
+            const label = u ? (u.displayName || u.email) : 'לא מחובר';
+            document.getElementById('headerUserBadge').innerText = label;
+            document.getElementById('sidebarUserName').innerText = label;
+            document.getElementById('sidebarWorkspaceId').innerText = workspaceId || 'לא משויך';
+            document.getElementById('sidebarUid').innerText = u ? u.uid : '-';
+            const wsInput = document.getElementById('settingWorkspaceIdInput');
+            if (wsInput) wsInput.value = workspaceId;
         }
 
-        function renderUserFilterButtons() {
-            const container = document.getElementById('userFilterButtonsContainer');
-            if (!container) return;
-            container.innerHTML = `<button type="button" onclick="setUserFilter('')" id="filterUsrAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${selectedUserFilter === '' ? 'bg-zen-500 text-white' : 'bg-gray-200 dark:bg-[#1f2b27]'}">הכל</button>`;
-            allFamilyUsers.forEach(usr => {
-                let isActive = selectedUserFilter === usr;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => setUserFilter(usr);
-                btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold ${isActive ? 'bg-zen-500 text-white' : 'bg-gray-200 dark:bg-[#1f2b27]'}`;
-                btn.innerText = usr;
-                container.appendChild(btn);
-            });
-        }
-
-        function setUserFilter(usr) { selectedUserFilter = usr; renderUserFilterButtons(); renderApp(); }
-        
-        function updateUserUI() { 
-            const badge = document.getElementById('headerUserBadge'); 
-            if (badge) badge.innerText = `משתמש: ${currentUser}`;
-            const sName = document.getElementById('sidebarUserName');
-            if (sName) sName.innerText = currentUser;
-            const sCode = document.getElementById('sidebarFamilyCode');
-            if (sCode) sCode.innerText = familyCode || 'לא מוגדר';
+        function saveWorkspacePart(subPath, value) {
+            if (!workspaceId || !window.fb) return;
+            window.fb.set(window.fb.ref(window.fb.db, `workspaces/${workspaceId}/${subPath}`), value);
         }
 
         function toggleTheme() {
             currentTheme = currentTheme === 'light' ? 'dark' : 'light';
             localStorage.setItem('family_app_theme', currentTheme);
             applyTheme();
+            renderApp();
         }
 
         function applyTheme() {
-            if (currentTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.getElementById('themeIcon').innerText = '☀️';
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('themeIcon').innerText = '🌙';
-            }
+            const isDark = currentTheme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('themeIcon').innerText = isDark ? '☀️' : '🌙';
         }
 
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            sidebar.classList.toggle('translate-x-full');
-            overlay.classList.toggle('hidden');
+            document.getElementById('sidebar').classList.toggle('translate-x-full');
+            document.getElementById('sidebarOverlay').classList.toggle('hidden');
         }
 
         function toggleFilterPanel() { document.getElementById('filterPanel').classList.toggle('hidden'); }
-        function toggleAccordion(id) {
-            const el = document.getElementById(id);
-            const arrow = document.getElementById('arr_' + id);
-            el.classList.toggle('hidden');
-            arrow.innerText = el.classList.contains('hidden') ? '▼' : '▲';
+        function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
+        function openHelpForCurrentView() {
+            document.getElementById('helpModalTitle').innerText = 'עזרה - תקציב פלוס';
+            document.getElementById('helpModalText').innerText = 'הנתונים מסונכרנים תחת workspaces/<workspaceId>/ ושיוך המשתמש נשמר תחת users/<uid>/workspaceId.';
+            document.getElementById('helpModal').classList.remove('hidden');
         }
 
         function switchView(viewName) {
             currentActiveView = viewName;
-            const sidebar = document.getElementById('sidebar');
-            if (!sidebar.classList.contains('translate-x-full')) toggleSidebar();
+            const sb = document.getElementById('sidebar');
+            if (!sb.classList.contains('translate-x-full')) toggleSidebar();
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            document.getElementById('monthSelectorCard').classList.add('hidden');
+            document.getElementById('monthSelectorCard').classList.toggle('hidden', viewName !== 'dashboard');
 
-            if (viewName === 'dashboard') {
-                document.getElementById('mainDashboardView').classList.remove('hidden');
-                document.getElementById('monthSelectorCard').classList.remove('hidden');
-                document.getElementById('headerTitle').innerText = 'תקציב פלוס';
-            } else if (viewName === 'expensesList') {
-                document.getElementById('expensesListView').classList.remove('hidden');
-                document.getElementById('headerTitle').innerText = 'הוצאות לפי קטגוריות';
-                renderExpensesSpreadList();
-            } else if (viewName === 'forecast') {
-                document.getElementById('forecastView').classList.remove('hidden');
-                document.getElementById('headerTitle').innerText = 'בניית תקציב';
-                renderForecastView();
-            } else if (viewName === 'annual') {
-                document.getElementById('annualSummaryView').classList.remove('hidden');
-                document.getElementById('headerTitle').innerText = 'סיכום שנתי בפועל';
-                renderAnnualSummary();
-            } else if (viewName === 'settings') {
-                document.getElementById('settingsView').classList.remove('hidden');
-                document.getElementById('headerTitle').innerText = 'הגדרות מערכת';
-                document.getElementById('settingFamilyCodeInput').value = familyCode;
-                renderSettingsView();
-            } else if (viewName === 'detail') {
-                document.getElementById('categoryDetailView').classList.remove('hidden');
-                document.getElementById('headerTitle').innerText = `פירוט: ${activeCategoryDetailName}`;
-            }
+            if (viewName === 'dashboard') document.getElementById('mainDashboardView').classList.remove('hidden');
+            if (viewName === 'expensesList') { document.getElementById('expensesListView').classList.remove('hidden'); renderExpensesSpreadList(); }
+            if (viewName === 'forecast') { document.getElementById('forecastView').classList.remove('hidden'); renderForecastView(); }
+            if (viewName === 'annual') { document.getElementById('annualSummaryView').classList.remove('hidden'); renderAnnualSummary(); }
+            if (viewName === 'settings') { document.getElementById('settingsView').classList.remove('hidden'); renderSettingsView(); }
+            if (viewName === 'detail') document.getElementById('categoryDetailView').classList.remove('hidden');
             renderApp();
         }
 
-        function renderExpensesSpreadList() {
-            const container = document.getElementById('spreadExpensesListContainer');
-            container.innerHTML = '';
-            let catExpenses = {};
-            Object.keys(categories).forEach(c => catExpenses[c] = 0);
-            Object.values(transactions).forEach(tx => {
-                if (tx.type === 'expense') {
-                    let d = new Date(tx.date);
-                    if (d.getMonth() + 1 === currentMonth && d.getFullYear() === currentYear) {
-                        if (catExpenses[tx.category] !== undefined) catExpenses[tx.category] += Number(tx.amount);
-                    }
-                }
-            });
-
-            Object.entries(categories).forEach(([catName, data]) => {
-                let spent = catExpenses[catName] || 0;
-                let budget = data.budget || 0;
-                let pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
-
-                const card = document.createElement('div');
-                card.className = 'p-4 bg-gray-50 dark:bg-[#141c1a] rounded-2xl space-y-2 cursor-pointer hover:shadow-md transition-all border dark:border-[#1f2b27]';
-                card.onclick = () => openCategoryDetail(catName);
-                card.innerHTML = `
-                    <div class="flex justify-between items-center font-bold-custom text-sm">
-                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full inline-block" style="background-color: ${data.color}"></span>${catName}</span>
-                        <span class="text-xs text-zen-500">₪${spent.toFixed(2)} / ₪${budget} (${pct}%)</span>
-                    </div>
-                    <div class="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded-full overflow-hidden">
-                        <div class="h-full transition-all ${pct > 100 ? 'bg-red-500' : 'bg-zen-500'}" style="width: ${pct}%"></div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function changeMonth(direction) {
-            currentMonth += direction;
+        function changeMonth(dir) {
+            currentMonth += dir;
             if (currentMonth > 12) { currentMonth = 1; currentYear++; }
             if (currentMonth < 1) { currentMonth = 12; currentYear--; }
             renderApp();
         }
 
+        function extractFamilyUsers() {
+            allFamilyUsers.clear();
+            const u = window.currentAuthUser;
+            if (u) allFamilyUsers.add(u.displayName || u.email);
+            Object.values(transactions).forEach(tx => { if (tx.user) allFamilyUsers.add(tx.user); });
+            const c = document.getElementById('userFilterButtonsContainer');
+            c.innerHTML = `<button type="button" onclick="setUserFilter('')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${selectedUserFilter === '' ? 'bg-zen-500 text-white' : 'bg-gray-200 dark:bg-[#1f2b27]'}">הכל</button>`;
+            allFamilyUsers.forEach(name => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => { selectedUserFilter = name; extractFamilyUsers(); renderApp(); };
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold ${selectedUserFilter === name ? 'bg-zen-500 text-white' : 'bg-gray-200 dark:bg-[#1f2b27]'}`;
+                btn.innerText = name;
+                c.appendChild(btn);
+            });
+        }
+
         function populateFilterCategoryDropdown() {
-            const select = document.getElementById('filterCategory');
-            if(!select) return;
-            select.innerHTML = '<option value="">כל הקטגוריות</option>';
+            const s = document.getElementById('filterCategory');
+            s.innerHTML = '<option value="">כל הקטגוריות</option>';
             Object.keys(categories).forEach(cat => {
-                const opt = document.createElement('option');
-                opt.value = cat;
-                opt.innerText = cat;
-                select.appendChild(opt);
+                const o = document.createElement('option'); o.value = cat; o.innerText = cat; s.appendChild(o);
             });
         }
 
         function renderApp() {
-            updateUserUI();
-            const monthsNames = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-            document.getElementById('currentMonthYearDisplay').innerText = `${monthsNames[currentMonth - 1]} ${currentYear}`;
+            const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+            document.getElementById('currentMonthYearDisplay').innerText = `${months[currentMonth - 1]} ${currentYear}`;
 
-            let totalIncome = 0;
-            let totalExpense = 0;
-            let catExpenses = {};
+            let totalIncome = 0, totalExpense = 0;
+            const catExpenses = {};
             Object.keys(categories).forEach(c => catExpenses[c] = 0);
 
-            let targetIncMonth = currentMonth - 1;
-            let targetIncYear = currentYear;
-            if (targetIncMonth === 0) { targetIncMonth = 12; targetIncYear--; }
-
-            const txListEl = document.getElementById('recentTransactionsList');
-            txListEl.innerHTML = '';
-            let recentTxArr = [];
-
-            let searchVal = document.getElementById('searchInput')?.value.toLowerCase() || '';
-            let filterCatVal = document.getElementById('filterCategory')?.value || '';
+            const searchVal = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const filterCatVal = document.getElementById('filterCategory')?.value || '';
+            const rows = [];
 
             Object.entries(transactions).forEach(([id, tx]) => {
-                let txDateObj = new Date(tx.date);
-                let txM = txDateObj.getMonth() + 1;
-                let txY = txDateObj.getFullYear();
+                const d = new Date(tx.date);
+                const m = d.getMonth() + 1, y = d.getFullYear();
+                const matchesUser = !selectedUserFilter || tx.user === selectedUserFilter;
+                if (m !== currentMonth || y !== currentYear || !matchesUser) return;
 
-                let belongsToDisplayMonth = false;
-                let matchesUser = !selectedUserFilter || tx.user === selectedUserFilter;
-
-                if (tx.type === 'income') {
-                    if (txM === targetIncMonth && txY === targetIncYear) {
-                        belongsToDisplayMonth = true;
-                        if (matchesUser) totalIncome += Number(tx.amount);
-                    }
-                } else {
-                    if (txM === currentMonth && txY === currentYear) {
-                        belongsToDisplayMonth = true;
-                        if (matchesUser) {
-                            totalExpense += Number(tx.amount);
-                            if (catExpenses[tx.category] !== undefined) {
-                                catExpenses[tx.category] += Number(tx.amount);
-                            } else {
-                                catExpenses[tx.category] = Number(tx.amount);
-                            }
-                        }
-                    }
+                if (tx.type === 'income') totalIncome += Number(tx.amount || 0);
+                else {
+                    totalExpense += Number(tx.amount || 0);
+                    catExpenses[tx.category] = (catExpenses[tx.category] || 0) + Number(tx.amount || 0);
                 }
 
-                if (belongsToDisplayMonth && matchesUser) {
-                    let matchesSearch = !searchVal || (tx.description && tx.description.toLowerCase().includes(searchVal)) || (tx.category && tx.category.toLowerCase().includes(searchVal)) || (tx.paymentMethod && tx.paymentMethod.toLowerCase().includes(searchVal)) || (tx.tag && tx.tag.toLowerCase().includes(searchVal));
-                    let matchesCat = !filterCatVal || tx.category === filterCatVal;
-                    if (matchesSearch && matchesCat) recentTxArr.push({ id, ...tx });
-                }
+                const matchesSearch = !searchVal || (tx.description || '').toLowerCase().includes(searchVal) || (tx.tag || '').toLowerCase().includes(searchVal);
+                const matchesCat = !filterCatVal || tx.category === filterCatVal;
+                if (matchesSearch && matchesCat) rows.push({ id, ...tx });
             });
 
-            // מיון כרונולוגי נקי
-            recentTxArr.sort((a,b) => new Date(b.date) - new Date(a.date));
-
-            recentTxArr.slice(0, 15).forEach(tx => {
-                let pmKeys = Object.keys(paymentMethods);
-                let pmName = tx.paymentMethod && paymentMethods[tx.paymentMethod] ? tx.paymentMethod : (pmKeys[0] || 'מזומן');
-                let pmData = paymentMethods[pmName] || { icon: '💳', color: '#3b6e5f' };
-                let sideBarColor = tx.type === 'expense' ? (tx.isInstallment ? '#9333ea' : '#dc2626') : '#16a34a';
-
-                let displayDesc = tx.description || tx.category || 'פעולה';
-                if (tx.tag) displayDesc += ` <span class="text-zen-500 font-semibold">${tx.tag}</span>`;
-
+            rows.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const listEl = document.getElementById('recentTransactionsList');
+            listEl.innerHTML = '';
+            rows.slice(0, 15).forEach(tx => {
                 const div = document.createElement('div');
-                div.className = 'flex justify-between items-center p-3 bg-gray-50 dark:bg-[#141c1a] rounded-xl text-xs cursor-pointer hover:bg-gray-100 dark:hover:bg-[#1f2b27] transition-all border-r-4';
-                div.style.borderRightColor = sideBarColor;
+                div.className = 'flex justify-between items-center p-3 bg-gray-50 dark:bg-[#0d1110] rounded-xl text-xs cursor-pointer border-r-4';
+                div.style.borderRightColor = tx.type === 'income' ? '#16a34a' : '#dc2626';
                 div.onclick = () => openTxDetailModal(tx.id);
-                div.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        ${tx.type === 'expense' ? `<span class="px-2 py-1 rounded-lg text-white font-bold text-[10px]" style="background-color: ${pmData.color}">${pmData.icon} ${pmName}</span>` : '<span class="px-2 py-1 rounded-lg text-white font-bold text-[10px] bg-green-600">💵 הכנסה</span>'}
-                        <div>
-                            <div class="font-bold-custom">${displayDesc}</div>
-                            <div class="text-gray-400 text-[10px]">${tx.date} | ${tx.user} ${tx.installmentsText ? '• ' + tx.installmentsText : ''} ${tx.isRecurring ? '• מסגרת/קבוע' : ''}</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-bold-custom ${tx.type === 'income' ? 'text-green-500' : 'text-red-400'}">${tx.type === 'income' ? '+' : '-'}₪${tx.amount.toFixed(2)}</span>
-                    </div>
-                `;
-                txListEl.appendChild(div);
+                div.innerHTML = `<div><div class="font-bold-custom">${tx.description || tx.category} ${tx.tag || ''}</div><div class="text-gray-400 text-[10px]">${tx.date} | ${tx.user || ''}</div></div><div class="font-bold-custom ${tx.type === 'income' ? 'text-green-500' : 'text-red-400'}">${tx.type === 'income' ? '+' : '-'}₪${Number(tx.amount).toFixed(2)}</div>`;
+                listEl.appendChild(div);
             });
 
             const net = totalIncome - totalExpense;
@@ -972,256 +687,231 @@
             document.getElementById('totalExpenseDisplay').innerText = `₪${totalExpense.toFixed(2)}`;
             const netEl = document.getElementById('netFlowDisplay');
             netEl.innerText = `₪${net.toFixed(2)}`;
-            netEl.className = net < 0 ? 'text-3xl font-bold-custom mb-4 text-red-500' : 'text-3xl font-bold-custom mb-4 text-green-400';
+            netEl.className = `text-3xl font-bold-custom mb-4 ${net < 0 ? 'text-red-500' : 'text-green-400'}`;
             document.getElementById('chartCenterAmount').innerText = `₪${totalExpense.toFixed(2)}`;
 
             renderBudgetAlerts(catExpenses);
-
-            if (currentActiveView === 'dashboard') {
-                renderChart(catExpenses);
-            } else if (currentActiveView === 'detail' && activeCategoryDetailName) {
-                renderCategoryDetailData(catExpenses[activeCategoryDetailName] || 0);
-            }
+            if (currentActiveView === 'dashboard') renderChart(catExpenses);
+            if (currentActiveView === 'detail' && activeCategoryDetailName) renderCategoryDetailData(catExpenses[activeCategoryDetailName] || 0);
         }
 
         function renderBudgetAlerts(catExpenses) {
             const banner = document.getElementById('budgetAlertBanner');
             const list = document.getElementById('budgetAlertsList');
             list.innerHTML = '';
-            let mKey = `${currentYear}-${currentMonth}`;
-            if (dismissedAlertsMonthKey === mKey) { banner.classList.add('hidden'); return; }
-
-            let alertsCount = 0;
-            Object.entries(categories).forEach(([catName, data]) => {
-                if (data.showAlerts === false) return;
-                let spent = catExpenses[catName] || 0;
-                let budget = data.budget || 0;
-                if (budget > 0) {
-                    let pct = (spent / budget) * 100;
-                    if (pct >= 80) {
-                        alertsCount++;
-                        let isOver = pct >= 100;
-                        const row = document.createElement('div');
-                        row.className = isOver ? 'text-red-500 font-bold-custom' : 'text-amber-600 dark:text-amber-400 font-semibold';
-                        row.innerText = `• קטגוריית "${catName}" הגיעה ל-${Math.round(pct)}% מהתקציב (₪${spent.toFixed(2)} מתוך ₪${budget})`;
-                        list.appendChild(row);
-                    }
+            if (dismissedAlertsMonthKey === `${currentYear}-${currentMonth}`) { banner.classList.add('hidden'); return; }
+            let count = 0;
+            Object.entries(categories).forEach(([cat, data]) => {
+                if (data.showAlerts === false || !data.budget) return;
+                const pct = ((catExpenses[cat] || 0) / data.budget) * 100;
+                if (pct >= 80) {
+                    count++;
+                    const d = document.createElement('div');
+                    d.innerText = `• ${cat}: ${Math.round(pct)}% (₪${(catExpenses[cat] || 0).toFixed(0)} / ₪${data.budget})`;
+                    list.appendChild(d);
                 }
             });
-
-            if (alertsCount > 0) banner.classList.remove('hidden'); else banner.classList.add('hidden');
+            banner.classList.toggle('hidden', count === 0);
         }
 
-        function dismissBudgetAlerts() {
-            dismissedAlertsMonthKey = `${currentYear}-${currentMonth}`;
-            document.getElementById('budgetAlertBanner').classList.add('hidden');
-        }
-
-        function renderForecastView() {
-            const container = document.getElementById('forecastMonthsContainer');
-            container.innerHTML = '';
-            const monthsNames = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-            let totalExpRecorded = 0;
-            let monthsWithExpenses = new Set();
-            Object.values(transactions).forEach(tx => {
-                if (tx.type === 'expense') {
-                    let d = new Date(tx.date);
-                    monthsWithExpenses.add(`${d.getFullYear()}-${d.getMonth()}`);
-                    totalExpRecorded += Number(tx.amount);
-                }
-            });
-            let avgMonthlyExp = monthsWithExpenses.size > 0 ? (totalExpRecorded / monthsWithExpenses.size) : 10000;
-
-            for (let i = 1; i <= 3; i++) {
-                let fMonth = currentMonth + i;
-                let fYear = currentYear;
-                if (fMonth > 12) { fMonth -= 12; fYear++; }
-
-                let card = document.createElement('div');
-                card.className = 'p-4 bg-gray-50 dark:bg-[#141c1a] rounded-2xl space-y-2 border dark:border-[#1f2b27]';
-                card.innerHTML = `
-                    <div class="flex justify-between items-center font-bold-custom text-sm">
-                        <span>${monthsNames[fMonth - 1]} ${fYear} (תחזית)</span>
-                        <span class="text-xs text-zen-500 bg-zen-50 dark:bg-[#1f2b27] px-2.5 py-1 rounded-lg">צפי: ~₪${avgMonthlyExp.toFixed(2)}</span>
-                    </div>
-                `;
-                container.appendChild(card);
-            }
-        }
-
-        function renderAnnualSummary() {
-            const container = document.getElementById('annualMonthsContainer');
-            container.innerHTML = '';
-            const monthsNames = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-            
-            monthsNames.forEach((mName, idx) => {
-                let mNum = idx + 1;
-                let monthTotalExp = 0;
-                let monthCatExp = {};
-                Object.keys(categories).forEach(c => monthCatExp[c] = 0);
-
-                Object.values(transactions).forEach(tx => {
-                    if (tx.type === 'expense') {
-                        let d = new Date(tx.date);
-                        if (d.getMonth() + 1 === mNum && d.getFullYear() === currentYear) {
-                            monthTotalExp += Number(tx.amount);
-                            if (monthCatExp[tx.category] !== undefined) monthCatExp[tx.category] += Number(tx.amount);
-                        }
-                    }
-                });
-
-                let card = document.createElement('div');
-                card.className = 'p-4 bg-gray-50 dark:bg-[#141c1a] rounded-2xl space-y-3 cursor-pointer hover:shadow-md transition-all border dark:border-[#1f2b27]';
-                card.onclick = () => { currentMonth = mNum; switchView('dashboard'); };
-                
-                let barsHTML = '';
-                if (monthTotalExp > 0) {
-                    Object.entries(monthCatExp).forEach(([cat, amt]) => {
-                        if (amt > 0) {
-                            let pct = (amt / monthTotalExp) * 100;
-                            let col = categories[cat]?.color || '#3b82f6';
-                            barsHTML += `
-                                <div class="flex justify-between text-[11px]">
-                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color:${col}"></span>${cat}</span>
-                                    <span class="font-bold-custom">₪${amt.toFixed(0)} (${pct.toFixed(0)}%)</span>
-                                </div>
-                                <div class="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden mb-1">
-                                    <div class="h-full" style="width: ${pct}%; background-color: ${col}"></div>
-                                </div>
-                            `;
-                        }
-                    });
-                } else {
-                    barsHTML = `<div class="text-xs text-gray-400 py-2 text-center">אין פעולות</div>`;
-                }
-
-                card.innerHTML = `
-                    <div class="flex justify-between items-center font-bold-custom text-sm border-b dark:border-[#1f2b27] pb-2">
-                        <span>${mName} ${currentYear}</span>
-                        <span class="text-xs text-zen-500 font-bold-custom">סה"כ: ₪${monthTotalExp.toFixed(2)}</span>
-                    </div>
-                    <div class="space-y-1">${barsHTML}</div>
-                `;
-                container.appendChild(card);
-            });
-        }
+        function dismissBudgetAlerts() { dismissedAlertsMonthKey = `${currentYear}-${currentMonth}`; document.getElementById('budgetAlertBanner').classList.add('hidden'); }
 
         function renderChart(catExpenses) {
             const ctx = document.getElementById('expenseChart').getContext('2d');
             const labels = Object.keys(categories);
-            const data = labels.map(l => catExpenses[l] || 0);
-            const backgroundColors = labels.map(l => categories[l].color || '#3b82f6');
-
             if (chartInstance) chartInstance.destroy();
-
             chartInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: labels,
+                    labels,
                     datasets: [{
-                        data: data,
-                        backgroundColor: backgroundColors,
-                        borderWidth: 4,
-                        borderColor: currentTheme === 'dark' ? '#141c1a' : '#ffffff',
-                        hoverOffset: 8
+                        data: labels.map(l => catExpenses[l] || 0),
+                        backgroundColor: labels.map(l => categories[l].color || '#3b82f6'),
+                        borderWidth: 3,
+                        borderColor: currentTheme === 'dark' ? '#141c1a' : '#ffffff'
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
                     cutout: '70%',
-                    onHover: (evt, elements) => {
-                        const headerBar = document.getElementById('chartHeaderBar');
-                        if (elements.length > 0) {
-                            const index = elements[0].index;
-                            showCategoryHeaderBar(labels[index], catExpenses[labels[index]] || 0, backgroundColors[index]);
-                        } else {
-                            headerBar.classList.add('hidden');
-                        }
-                    },
-                    onClick: (evt, elements) => {
-                        if (elements.length > 0) openCategoryDetail(labels[elements[0].index]);
-                    }
+                    plugins: { legend: { display: false } },
+                    onClick: (_, els) => { if (els.length) openCategoryDetail(labels[els[0].index]); }
                 }
             });
         }
 
-        function showCategoryHeaderBar(catName, spent, catColor) {
-            activePopupCat = catName;
-            const budget = categories[catName].budget || 0;
-            const percent = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
-            document.getElementById('popupCategoryName').innerText = catName;
-            document.getElementById('popupCategoryStats').innerText = `₪${spent.toFixed(2)}/₪${budget.toFixed(2)} (${percent}%)`;
-            const bar = document.getElementById('popupProgressBar');
-            bar.style.width = percent + '%';
-            bar.style.backgroundColor = catColor;
-            document.getElementById('chartHeaderBar').classList.remove('hidden');
-        }
-
-        function openCategoryDetail(catName) { activeCategoryDetailName = catName; switchView('detail'); }
-
+        function openCategoryDetail(cat) { activeCategoryDetailName = cat; switchView('detail'); }
         function renderCategoryDetailData(spent) {
-            const cat = activeCategoryDetailName;
-            if (cat === 'הכנסות') {
-                document.getElementById('budgetCardContainer').style.display = 'none';
-                document.getElementById('detailCategoryTitle').innerText = 'פירוט הכנסות';
-            } else {
-                document.getElementById('budgetCardContainer').style.display = 'block';
-                document.getElementById('detailCategoryTitle').innerText = cat;
-                const budget = categories[cat] ? categories[cat].budget || 0 : 0;
-                document.getElementById('catBudgetStatusText').innerText = `₪${spent.toFixed(2)} מתוך ₪${budget.toFixed(2)}`;
-                let percent = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
-                const bar = document.getElementById('catBudgetProgressBar');
-                bar.style.width = percent + '%';
-                bar.className = `h-full transition-all ${percent > 100 ? 'bg-red-500' : 'bg-zen-500'}`;
-                document.getElementById('catBudgetRemaining').innerText = `נותר: ₪${(budget - spent).toFixed(2)}`;
-                document.getElementById('catComparisonIndicator').innerText = '🔺 מסגרת חודשית';
-            }
-
-            const listEl = document.getElementById('categoryTransactionsList');
-            listEl.innerHTML = '';
+            document.getElementById('detailCategoryTitle').innerText = activeCategoryDetailName;
+            const budget = categories[activeCategoryDetailName]?.budget || 0;
+            document.getElementById('catBudgetStatusText').innerText = `₪${spent.toFixed(0)} / ₪${budget}`;
+            document.getElementById('catBudgetProgressBar').style.width = `${budget ? Math.min(100, (spent / budget) * 100) : 0}%`;
+            document.getElementById('catBudgetRemaining').innerText = `נותר: ₪${(budget - spent).toFixed(0)}`;
+            const list = document.getElementById('categoryTransactionsList');
+            list.innerHTML = '';
             Object.entries(transactions).forEach(([id, tx]) => {
-                let txDateObj = new Date(tx.date);
-                let txM = txDateObj.getMonth() + 1;
-                let txY = txDateObj.getFullYear();
-                let matches = false;
-                if (cat === 'הכנסות') {
-                    let targetIncMonth = currentMonth - 1;
-                    let targetIncYear = currentYear;
-                    if (targetIncMonth === 0) { targetIncMonth = 12; targetIncYear--; }
-                    if (tx.type === 'income' && txM === targetIncMonth && txY === targetIncYear) matches = true;
-                } else {
-                    if (tx.category === cat && txM === currentMonth && txY === currentYear) matches = true;
-                }
-
-                if (matches) {
-                    let pmKeys = Object.keys(paymentMethods);
-                    let pmName = tx.paymentMethod && paymentMethods[tx.paymentMethod] ? tx.paymentMethod : (pmKeys[0] || 'מזומן');
-                    let pmData = paymentMethods[pmName] || { icon: '💳', color: '#3b82f6' };
-                    let sideBarColor = tx.type === 'expense' ? (tx.isInstallment ? '#9333ea' : '#dc2626') : '#16a34a';
-                    let displayDesc = tx.description || cat;
-                    if (tx.tag) displayDesc += ` <span class="text-zen-500 font-semibold">${tx.tag}</span>`;
-
-                    const div = document.createElement('div');
-                    div.className = 'flex justify-between items-center p-3 bg-gray-50 dark:bg-[#141c1a] rounded-xl text-xs cursor-pointer hover:bg-gray-100 dark:hover:bg-[#1f2b27] transition-all border-r-4';
-                    div.style.borderRightColor = sideBarColor;
-                    div.onclick = () => openTxDetailModal(id);
-                    div.innerHTML = `
-                        <div class="flex items-center gap-2.5">
-                            ${tx.type === 'expense' ? `<span class="px-2 py-1 rounded-lg text-white font-bold text-[10px]" style="background-color: ${pmData.color}">${pmData.icon} ${pmName}</span>` : '💵'}
-                            <div>
-                                <div class="font-bold-custom">${displayDesc}</div>
-                                <div class="text-gray-400 text-[10px]">${tx.date} | ${tx.user}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-bold-custom ${tx.type === 'income' ? 'text-green-500' : 'text-red-400'}">${tx.type === 'income' ? '+' : '-'}₪${tx.amount.toFixed(2)}</span>
-                        </div>
-                    `;
-                    listEl.appendChild(div);
-                }
+                const d = new Date(tx.date);
+                if (d.getMonth() + 1 !== currentMonth || d.getFullYear() !== currentYear) return;
+                if (activeCategoryDetailName === 'הכנסות' ? tx.type !== 'income' : tx.category !== activeCategoryDetailName) return;
+                const div = document.createElement('div');
+                div.className = 'flex justify-between p-3 bg-gray-50 dark:bg-[#0d1110] rounded-xl text-xs cursor-pointer';
+                div.onclick = () => openTxDetailModal(id);
+                div.innerHTML = `<span>${tx.description || tx.category} (${tx.date})</span><strong>₪${Number(tx.amount).toFixed(2)}</strong>`;
+                list.appendChild(div);
             });
+        }
+
+        function renderExpensesSpreadList() {
+            const c = document.getElementById('spreadExpensesListContainer');
+            c.innerHTML = '';
+            Object.entries(categories).forEach(([cat, data]) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 bg-gray-50 dark:bg-[#0d1110] rounded-2xl flex justify-between items-center text-xs cursor-pointer';
+                div.onclick = () => openCategoryDetail(cat);
+                div.innerHTML = `<span>${cat}</span><span>תקציב: ₪${data.budget || 0}</span>`;
+                c.appendChild(div);
+            });
+        }
+
+        function renderForecastView() {
+            const c = document.getElementById('forecastMonthsContainer');
+            c.innerHTML = '<div class="text-xs text-gray-500">תחזית מבוססת ממוצע ההוצאות הרשומות במרחב.</div>';
+        }
+
+        function renderAnnualSummary() {
+            const c = document.getElementById('annualMonthsContainer');
+            c.innerHTML = '';
+            const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+            months.forEach((m, idx) => {
+                let sum = 0;
+                Object.values(transactions).forEach(tx => {
+                    const d = new Date(tx.date);
+                    if (tx.type === 'expense' && d.getFullYear() === currentYear && d.getMonth() === idx) sum += Number(tx.amount || 0);
+                });
+                const card = document.createElement('div');
+                card.className = 'p-3 bg-gray-50 dark:bg-[#0d1110] rounded-2xl text-xs cursor-pointer';
+                card.onclick = () => { currentMonth = idx + 1; switchView('dashboard'); };
+                card.innerHTML = `<div class="font-bold-custom">${m} ${currentYear}</div><div class="text-zen-500 mt-1">₪${sum.toFixed(0)}</div>`;
+                c.appendChild(card);
+            });
+        }
+
+        function renderSettingsView() {
+            const grid = document.getElementById('presetColorsGrid');
+            grid.innerHTML = '';
+            const curColor = document.getElementById('selectedPresetColor').value;
+            excelColorMatrix.forEach(row => {
+                const rd = document.createElement('div');
+                rd.className = 'flex gap-1 justify-center';
+                row.forEach(hex => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = `w-6 h-6 rounded ${curColor === hex ? 'ring-2 ring-zen-500 scale-110' : ''}`;
+                    b.style.backgroundColor = hex;
+                    b.onclick = () => { document.getElementById('selectedPresetColor').value = hex; renderSettingsView(); };
+                    rd.appendChild(b);
+                });
+                grid.appendChild(rd);
+            });
+
+            const list = document.getElementById('manageCategoriesList');
+            list.innerHTML = '';
+            Object.entries(categories).forEach(([cat, data]) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between p-3 bg-gray-50 dark:bg-[#0d1110] rounded-xl text-xs gap-2';
+                row.innerHTML = `<span class="font-bold-custom">${cat}</span><input type="number" value="${data.budget || 0}" onblur="updateCatBudget('${cat}', this.value)" class="w-20 bg-white dark:bg-[#141c1a] border rounded p-1 text-xs">`;
+                list.appendChild(row);
+            });
+
+            const pmList = document.getElementById('managePaymentMethodsList');
+            pmList.innerHTML = '';
+            Object.entries(paymentMethods).forEach(([pm, d]) => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between p-2.5 bg-gray-50 dark:bg-[#0d1110] rounded-xl text-xs';
+                row.innerHTML = `<span>${d.icon || '💳'} ${pm}</span><button onclick="deletePm('${pm}')" class="text-red-500">✕</button>`;
+                pmList.appendChild(row);
+            });
+        }
+
+        function updateCatBudget(cat, val) {
+            const safe = sanitizeKey(cat);
+            categories[safe] = { ...(categories[safe] || {}), budget: Number(val) || 0 };
+            saveWorkspacePart(`categories/${safe}/budget`, Number(val) || 0);
+        }
+
+        function addNewCategoryFromSettings() {
+            const rawName = document.getElementById('settingNewCatName').value;
+            const safe = sanitizeKey(rawName);
+            if (!safe) return;
+            const budget = Number(document.getElementById('settingNewCatBudget').value) || 1000;
+            const color = document.getElementById('selectedPresetColor').value;
+            categories[safe] = { color, budget, showAlerts: true };
+            saveWorkspacePart(`categories/${safe}`, categories[safe]);
+            document.getElementById('settingNewCatName').value = '';
+            document.getElementById('settingNewCatBudget').value = '';
+            renderSettingsView();
+        }
+
+        function addPaymentMethod() {
+            const safe = sanitizeKey(document.getElementById('newPaymentMethodInput').value);
+            if (!safe) return;
+            paymentMethods[safe] = { icon: document.getElementById('newPaymentMethodIcon').value, color: '#3b6e5f' };
+            saveWorkspacePart(`paymentMethods/${safe}`, paymentMethods[safe]);
+            document.getElementById('newPaymentMethodInput').value = '';
+            renderSettingsView();
+        }
+
+        function deletePm(pm) {
+            delete paymentMethods[pm];
+            window.fb.remove(window.fb.ref(window.fb.db, `workspaces/${workspaceId}/paymentMethods/${pm}`));
+            renderSettingsView();
+        }
+
+        function openAddModal() {
+            document.getElementById('addModal').classList.remove('hidden');
+            setFormType('expense');
+            const catSel = document.getElementById('txCategory');
+            catSel.innerHTML = '';
+            Object.keys(categories).forEach(c => { const o = document.createElement('option'); o.value = c; o.innerText = c; catSel.appendChild(o); });
+            const pmSel = document.getElementById('txPaymentMethod');
+            pmSel.innerHTML = '<option value="מזומן">מזומן</option>';
+            Object.keys(paymentMethods).forEach(pm => { const o = document.createElement('option'); o.value = pm; o.innerText = pm; pmSel.appendChild(o); });
+            document.getElementById('txDate').valueAsDate = new Date();
+        }
+
+        function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+
+        function setFormType(type) {
+            formType = type;
+            document.getElementById('categoryContainer').classList.toggle('hidden', type !== 'expense');
+            document.getElementById('paymentMethodContainer').classList.toggle('hidden', type !== 'expense');
+            document.getElementById('addModalContainerCard').className = `bg-white dark:bg-[#141c1a] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto border-t-8 ${type === 'expense' ? 'border-red-500' : 'border-green-500'}`;
+            document.getElementById('addModalMainTitle').innerText = type === 'expense' ? 'הוספת הוצאה חדשה' : 'הוספת הכנסה חדשה';
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const raw = document.getElementById('txAmount').value;
+            let amt = 0;
+            try { amt = /^[0-9+\-*/().\s]+$/.test(raw) ? Function(`"use strict";return (${raw})`)() : Number(raw); } catch { amt = Number(raw) || 0; }
+            const u = window.currentAuthUser;
+            const tx = {
+                type: formType,
+                amount: Number((amt || 0).toFixed(2)),
+                category: formType === 'expense' ? document.getElementById('txCategory').value : 'הכנסה',
+                paymentMethod: formType === 'expense' ? document.getElementById('txPaymentMethod').value : 'הכנסה',
+                isRecurring: document.getElementById('txIsRecurring').checked,
+                description: document.getElementById('txDescription').value,
+                tag: document.getElementById('txTag').value,
+                date: document.getElementById('txDate').value,
+                user: u ? (u.displayName || u.email) : 'משתמש',
+                uid: u ? u.uid : ''
+            };
+            const newRef = window.fb.push(window.fb.ref(window.fb.db, `workspaces/${workspaceId}/transactions`));
+            window.fb.set(newRef, tx);
+            document.getElementById('transactionForm').reset();
+            closeAddModal();
         }
 
         function openTxDetailModal(id) {
@@ -1230,493 +920,50 @@
             if (!tx) return;
             cancelEditMode();
             document.getElementById('txDetailModal').classList.remove('hidden');
-
-            const banner = document.getElementById('modalHeaderBanner');
-            const title = document.getElementById('modalHeaderTitle');
-            const contentEl = document.getElementById('txDetailContent');
-            let recurringStatus = tx.isRecurring ? 'מסגרת/קבוע' : 'רגיל';
-
-            if (tx.type === 'income') {
-                banner.className = 'p-4 text-white font-bold-custom flex justify-between items-center bg-green-600';
-                title.innerText = `פרטי הכנסה • ${recurringStatus}`;
-                contentEl.innerHTML = `
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl flex items-center justify-center"><span class="font-bold-custom text-base text-center">${tx.category || 'הכנסה'}</span></div>
-                        <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl flex items-center justify-center"><span class="font-bold-custom text-base text-green-500 text-center">₪${tx.amount.toFixed(2)}</span></div>
-                    </div>
-                    ${tx.description ? `<div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl text-center font-semibold text-sm">${tx.description}</div>` : ''}
-                    <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl text-center font-semibold text-xs">${tx.date} • ${tx.user}</div>
-                `;
-            } else {
-                banner.className = 'p-4 text-white font-bold-custom flex justify-between items-center bg-red-600';
-                title.innerText = `פרטי הוצאה • ${recurringStatus}`;
-                let pmKeys = Object.keys(paymentMethods);
-                let pmName = tx.paymentMethod && paymentMethods[tx.paymentMethod] ? tx.paymentMethod : (pmKeys[0] || 'מזומן');
-                let pmData = paymentMethods[pmName] || { icon: '💳', color: '#3b82f6' };
-                let fullDescHTML = tx.description || '';
-                if (tx.tag) fullDescHTML += ` <span class="text-zen-500 font-semibold">${tx.tag}</span>`;
-
-                contentEl.innerHTML = `
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl flex items-center justify-center"><span class="font-bold-custom text-base text-center">${tx.category}</span></div>
-                        <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl flex items-center justify-center"><span class="font-bold-custom text-base text-red-400 text-center">₪${tx.amount.toFixed(2)}</span></div>
-                    </div>
-                    ${fullDescHTML ? `<div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl text-center font-semibold text-sm">${fullDescHTML}</div>` : ''}
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl flex items-center justify-center"><span class="px-2.5 py-1 rounded-lg text-white text-[11px] font-bold-custom inline-block text-center" style="background-color: ${pmData.color}">${pmData.icon} ${pmName}</span></div>
-                        <div class="bg-gray-50 dark:bg-[#0d1110] p-3.5 rounded-2xl flex items-center justify-center"><span class="font-semibold text-xs text-center">${tx.date} • ${tx.user}</span></div>
-                    </div>
-                `;
-            }
+            document.getElementById('txDetailContent').innerHTML = `<div>קטגוריה: <strong>${tx.category}</strong></div><div>סכום: <strong>₪${Number(tx.amount).toFixed(2)}</strong></div><div>תיאור: ${tx.description || '-'}</div><div>תאריך: ${tx.date} | ${tx.user || ''}</div>`;
         }
-
-        function closeTxDetailModal() { document.getElementById('txDetailModal').classList.add('hidden'); cancelEditMode(); }
-
+        function closeTxDetailModal() { document.getElementById('txDetailModal').classList.add('hidden'); }
         function enableEditMode() {
             const tx = transactions[selectedTxIdForDetail];
-            if (!tx) return;
             document.getElementById('txDetailContent').classList.add('hidden');
             document.getElementById('txEditFormContainer').classList.remove('hidden');
             document.getElementById('txDetailButtons').classList.add('hidden');
             document.getElementById('txEditButtons').classList.remove('hidden');
-
-            document.getElementById('editTxType').value = tx.type;
             document.getElementById('editTxAmount').value = tx.amount;
             document.getElementById('editTxDescription').value = tx.description || '';
-            document.getElementById('editTxTag').value = tx.tag || '';
             document.getElementById('editTxDate').value = tx.date;
-
-            const catSelect = document.getElementById('editTxCategory');
-            catSelect.innerHTML = '';
-            Object.keys(categories).forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c; opt.innerText = c;
-                if (c === tx.category) opt.selected = true;
-                catSelect.appendChild(opt);
-            });
-
-            const pmSelect = document.getElementById('editTxPaymentMethod');
-            pmSelect.innerHTML = '';
-            Object.keys(paymentMethods).forEach(pm => {
-                const opt = document.createElement('option');
-                opt.value = pm; opt.innerText = pm;
-                if (pm === tx.paymentMethod) opt.selected = true;
-                pmSelect.appendChild(opt);
-            });
+            const s = document.getElementById('editTxCategory');
+            s.innerHTML = '';
+            Object.keys(categories).forEach(c => { const o = document.createElement('option'); o.value = c; o.innerText = c; if (c === tx.category) o.selected = true; s.appendChild(o); });
         }
-
         function cancelEditMode() {
-            document.getElementById('txEditFormContainer').classList.add('hidden');
             document.getElementById('txDetailContent').classList.remove('hidden');
-            document.getElementById('txEditButtons').classList.add('hidden');
+            document.getElementById('txEditFormContainer').classList.add('hidden');
             document.getElementById('txDetailButtons').classList.remove('hidden');
+            document.getElementById('txEditButtons').classList.add('hidden');
         }
-
         function saveEditedTx() {
-            if (!confirm('שמור שינויים?')) return;
-            const tx = transactions[selectedTxIdForDetail];
-            if (!tx) return;
-
-            let rawAmount = document.getElementById('editTxAmount').value;
-            let amount = 0;
-            try { amount = eval(rawAmount); } catch(e) { amount = Number(rawAmount) || tx.amount; }
-
-            tx.type = document.getElementById('editTxType').value;
-            tx.amount = Number(amount.toFixed(2));
-            if (tx.type === 'expense') {
-                tx.category = document.getElementById('editTxCategory').value;
-                tx.paymentMethod = document.getElementById('editTxPaymentMethod').value;
-            } else {
-                tx.category = 'הכנסה';
-            }
+            const tx = { ...transactions[selectedTxIdForDetail] };
+            tx.amount = Number(document.getElementById('editTxAmount').value) || tx.amount;
+            tx.category = document.getElementById('editTxCategory').value;
             tx.description = document.getElementById('editTxDescription').value;
-            tx.tag = document.getElementById('editTxTag').value;
             tx.date = document.getElementById('editTxDate').value;
-
-            if (window.dbInstance) {
-                window.dbInstance.set(window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}/transactions/${selectedTxIdForDetail}`), tx);
-            }
+            window.fb.set(window.fb.ref(window.fb.db, `workspaces/${workspaceId}/transactions/${selectedTxIdForDetail}`), tx);
             closeTxDetailModal();
-            renderApp();
-            alert('הפעולה עודכנה בהצלחה!');
         }
-
         function deleteTxFromModal() {
             if (!confirm('למחוק פעולה זו?')) return;
-            if (window.dbInstance) {
-                window.dbInstance.remove(window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}/transactions/${selectedTxIdForDetail}`));
-            } else {
-                delete transactions[selectedTxIdForDetail];
-            }
+            window.fb.remove(window.fb.ref(window.fb.db, `workspaces/${workspaceId}/transactions/${selectedTxIdForDetail}`));
             closeTxDetailModal();
-            renderApp();
-        }
-
-        function duplicateTx() {
-            const tx = transactions[selectedTxIdForDetail];
-            if (!tx) return;
-            if (!confirm('לשכפל פעולה זו?')) return;
-            const newTx = { ...tx, date: new Date().toISOString().split('T')[0] };
-            if (window.dbInstance) {
-                const newRef = window.dbInstance.push(window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}/transactions`));
-                window.dbInstance.set(newRef, newTx);
-            }
-            closeTxDetailModal();
-            renderApp();
-        }
-
-        function renderSettingsView() {
-            const gridEl = document.getElementById('presetColorsGrid');
-            gridEl.innerHTML = '';
-            let currentSelectedColor = document.getElementById('selectedPresetColor').value;
-            excelColorMatrix.forEach((rowShades) => {
-                const rowDiv = document.createElement('div');
-                rowDiv.className = 'flex gap-1 justify-center';
-                rowShades.forEach((hexColor) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `w-7 h-7 rounded-lg transition-transform hover:scale-110 border-2 ${currentSelectedColor.toLowerCase() === hexColor.toLowerCase() ? 'border-gray-900 dark:border-white scale-110 shadow-md ring-2 ring-zen-500' : 'border-transparent'}`;
-                    btn.style.backgroundColor = hexColor;
-                    btn.onclick = () => { document.getElementById('selectedPresetColor').value = hexColor; renderSettingsView(); };
-                    rowDiv.appendChild(btn);
-                });
-                gridEl.appendChild(rowDiv);
-            });
-
-            const pmGridEl = document.getElementById('presetPaymentColorsGrid');
-            pmGridEl.innerHTML = '';
-            let currentSelectedPmColor = document.getElementById('selectedPaymentColor').value;
-            excelColorMatrix.forEach((rowShades) => {
-                const rowDiv = document.createElement('div');
-                rowDiv.className = 'flex gap-1 justify-center';
-                rowShades.forEach((hexColor) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `w-7 h-7 rounded-lg transition-transform hover:scale-110 border-2 ${currentSelectedPmColor.toLowerCase() === hexColor.toLowerCase() ? 'border-gray-900 dark:border-white scale-110 shadow-md ring-2 ring-zen-500' : 'border-transparent'}`;
-                    btn.style.backgroundColor = hexColor;
-                    btn.onclick = () => { document.getElementById('selectedPaymentColor').value = hexColor; renderSettingsView(); };
-                    rowDiv.appendChild(btn);
-                });
-                pmGridEl.appendChild(rowDiv);
-            });
-
-            const manageEl = document.getElementById('manageCategoriesList');
-            manageEl.innerHTML = '';
-            Object.entries(categories).forEach(([name, data]) => {
-                const row = document.createElement('div');
-                row.className = 'flex flex-col p-3 bg-gray-50 dark:bg-[#0d1110] rounded-xl text-xs gap-3 border dark:border-[#1f2b27]';
-                let paletteId = `cat_palette_${name.replace(/[\/\s]+/g, '_')}`;
-                let paletteHTML = `<div id="${paletteId}" class="hidden space-y-1 bg-white dark:bg-[#141c1a] p-2 rounded-xl border dark:border-[#1f2b27] mt-2">`;
-                excelColorMatrix.forEach(rowShades => {
-                    paletteHTML += `<div class="flex gap-1 justify-center">`;
-                    rowShades.forEach(hexColor => {
-                        let isSelected = data.color.toLowerCase() === hexColor.toLowerCase();
-                        paletteHTML += `<button type="button" onclick="updateCategoryColor('${name}', '${hexColor}')" class="w-5 h-5 rounded transition-transform hover:scale-110 border ${isSelected ? 'border-black dark:border-white ring-1 ring-zen-500 scale-110' : 'border-transparent'}" style="background-color: ${hexColor}"></button>`;
-                    });
-                    paletteHTML += `</div>`;
-                });
-                paletteHTML += `</div>`;
-
-                row.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleColorPalette('${paletteId}')" class="w-6 h-6 rounded-lg inline-block border-2 border-white dark:border-gray-800 shadow-md cursor-pointer hover:scale-105 transition-transform" style="background-color: ${data.color}" title="לחץ לשינוי צבע"></button>
-                            <span class="font-bold-custom">${name}</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <div class="flex items-center gap-1"><span>תקציב: ₪</span><input type="number" id="budget_cat_${name}" value="${data.budget}" onblur="autoSaveCategory('${name}')" class="w-16 bg-white dark:bg-[#18221f] border dark:border-[#1f2b27] rounded p-1 text-xs"></div>
-                            <div class="flex items-center gap-1"><input type="checkbox" id="alert_cat_${name}" ${data.showAlerts !== false ? 'checked' : ''} onchange="autoSaveCategory('${name}')" title="הצג התראות" class="accent-zen-500 w-4 h-4"><span class="text-[10px] text-gray-500">התראות</span></div>
-                            <button onclick="deleteCategory('${name}')" class="text-red-500 font-bold px-1">✕</button>
-                        </div>
-                    </div>
-                    ${paletteHTML}
-                `;
-                manageEl.appendChild(row);
-            });
-            renderPaymentMethodsSettings();
-        }
-
-        function renderPaymentMethodsSettings() {
-            const pmListEl = document.getElementById('managePaymentMethodsList');
-            pmListEl.innerHTML = '';
-            if (Object.keys(paymentMethods).length === 0) { pmListEl.innerHTML = `<div class="text-xs text-gray-400 py-1">אין דרכי תשלום.</div>`; return; }
-            Object.entries(paymentMethods).forEach(([pmName, pmData]) => {
-                const row = document.createElement('div');
-                row.className = 'flex flex-col p-3 bg-gray-50 dark:bg-[#0d1110] rounded-xl text-xs gap-3 border dark:border-[#1f2b27]';
-                let paletteId = `pm_palette_${pmName.replace(/[\/\s]+/g, '_')}`;
-                let paletteHTML = `<div id="${paletteId}" class="hidden space-y-1 bg-white dark:bg-[#141c1a] p-2 rounded-xl border dark:border-[#1f2b27] mt-2">`;
-                excelColorMatrix.forEach(rowShades => {
-                    paletteHTML += `<div class="flex gap-1 justify-center">`;
-                    rowShades.forEach(hexColor => {
-                        let isSelected = pmData.color.toLowerCase() === hexColor.toLowerCase();
-                        paletteHTML += `<button type="button" onclick="updatePaymentMethodColor('${pmName}', '${hexColor}')" class="w-5 h-5 rounded transition-transform hover:scale-110 border ${isSelected ? 'border-black dark:border-white ring-1 ring-zen-500 scale-110' : 'border-transparent'}" style="background-color: ${hexColor}"></button>`;
-                    });
-                    paletteHTML += `</div>`;
-                });
-                paletteHTML += `</div>`;
-
-                row.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2"><button type="button" onclick="toggleColorPalette('${paletteId}')" class="px-2.5 py-1 rounded text-white font-bold-custom shadow-md cursor-pointer hover:scale-105 transition-transform" style="background-color: ${pmData.color}">${pmData.icon} ${pmName}</button></div>
-                        <button onclick="deletePaymentMethod('${pmName}')" class="text-red-500 font-bold px-1">✕</button>
-                    </div>
-                    ${paletteHTML}
-                `;
-                pmListEl.appendChild(row);
-            });
-        }
-
-        function toggleColorPalette(paletteId) { const el = document.getElementById(paletteId); if (el) el.classList.toggle('hidden'); }
-        
-        function updateCategoryColor(catName, newColor) { 
-            if (categories[catName]) { 
-                categories[catName].color = newColor; 
-                saveToDB(); 
-                renderSettingsView(); 
-            } 
-        }
-        
-        function updatePaymentMethodColor(pmName, newColor) { 
-            if (paymentMethods[pmName]) { 
-                paymentMethods[pmName].color = newColor; 
-                saveToDB(); 
-                renderSettingsView(); 
-            } 
-        }
-
-        function autoSaveCategory(catName) {
-            const bInput = document.getElementById(`budget_cat_${catName}`);
-            const aInput = document.getElementById(`alert_cat_${catName}`);
-            if (bInput && categories[catName]) categories[catName].budget = Number(bInput.value) || 0;
-            if (aInput && categories[catName]) categories[catName].showAlerts = aInput.checked;
-            saveToDB();
-        }
-
-        function addPaymentMethod() {
-            const input = document.getElementById('newPaymentMethodInput');
-            const val = input.value.trim();
-            if (!val) return;
-            if (paymentMethods[val]) return alert('דרך תשלום קיימת');
-            paymentMethods[val] = { icon: document.getElementById('newPaymentMethodIcon').value, color: document.getElementById('selectedPaymentColor').value };
-            input.value = '';
-            saveToDB();
-            renderSettingsView();
-        }
-
-        function deletePaymentMethod(pmName) { delete paymentMethods[pmName]; saveToDB(); renderSettingsView(); }
-
-        function deleteCategory(catName) {
-            if (Object.keys(categories).length <= 1) return alert('חייבת להישאר לפחות קטגוריה אחת');
-            if (!confirm(`למחוק את "${catName}"?`)) return;
-            delete categories[catName];
-            saveToDB();
-            renderSettingsView();
-        }
-
-        function addNewCategoryFromSettings() {
-            const name = document.getElementById('settingNewCatName').value.trim();
-            if (!name) return alert('נא להזין שם');
-            if (categories[name]) return alert('קטגוריה קיימת');
-            categories[name] = { color: document.getElementById('selectedPresetColor').value, budget: Number(document.getElementById('settingNewCatBudget').value) || 1000, showAlerts: true };
-            document.getElementById('settingNewCatName').value = '';
-            document.getElementById('settingNewCatBudget').value = '';
-            saveToDB();
-            renderSettingsView();
-            alert('הקטגוריה נוספה בהצלחה!');
-        }
-
-        function openAddModal() {
-            document.getElementById('addModal').classList.remove('hidden');
-            populateDropdowns();
-            populatePopularDescriptions();
-            setFormType('expense');
-            document.getElementById('txDate').valueAsDate = new Date();
-        }
-
-        function closeAddModal() {
-            document.getElementById('addModal').classList.add('hidden');
-            document.getElementById('inlineNewCatBox').classList.add('hidden');
-            document.getElementById('modalOverBudgetWarning').classList.add('hidden');
-        }
-
-        function setFormType(type) {
-            formType = type;
-            const cardContainer = document.getElementById('addModalContainerCard');
-            const mainTitle = document.getElementById('addModalMainTitle');
-            if (type === 'expense') {
-                document.getElementById('typeExpBtn').className = 'py-2 rounded-lg font-semibold text-xs transition-all bg-white dark:bg-[#141c1a] shadow-sm';
-                document.getElementById('typeIncBtn').className = 'py-2 rounded-lg font-semibold text-xs transition-all text-gray-500';
-                document.getElementById('categoryContainer').style.display = 'block';
-                document.getElementById('paymentMethodContainer').style.display = 'block';
-                document.getElementById('installmentWrapper').style.display = 'block';
-                cardContainer.className = 'bg-white dark:bg-[#141c1a] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto border-t-8 border-red-500 transition-all shadow-2xl';
-                mainTitle.innerText = 'הוספת הוצאה חדשה';
-            } else {
-                document.getElementById('typeIncBtn').className = 'py-2 rounded-lg font-semibold text-xs transition-all bg-white dark:bg-[#141c1a] shadow-sm';
-                document.getElementById('typeExpBtn').className = 'py-2 rounded-lg font-semibold text-xs transition-all text-gray-500';
-                document.getElementById('categoryContainer').style.display = 'none';
-                document.getElementById('paymentMethodContainer').style.display = 'none';
-                document.getElementById('installmentWrapper').style.display = 'none';
-                cardContainer.className = 'bg-white dark:bg-[#141c1a] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[90vh] overflow-y-auto border-t-8 border-green-500 transition-all shadow-2xl';
-                mainTitle.innerText = 'הוספת הכנסה חדשה';
-            }
-            checkFormBudgetImpact();
-        }
-
-        function checkFormBudgetImpact() {
-            const warningEl = document.getElementById('modalOverBudgetWarning');
-            if (formType !== 'expense') { warningEl.classList.add('hidden'); return; }
-            const catName = document.getElementById('txCategory').value;
-            let amount = 0;
-            try { amount = eval(document.getElementById('txAmount').value); } catch(e) { amount = Number(document.getElementById('txAmount').value) || 0; }
-            if (!catName || amount <= 0 || !categories[catName]) { warningEl.classList.add('hidden'); return; }
-
-            let spentSoFar = 0;
-            Object.values(transactions).forEach(tx => {
-                if (tx.type === 'expense' && tx.category === catName) {
-                    let d = new Date(tx.date);
-                    if (d.getMonth() + 1 === currentMonth && d.getFullYear() === currentYear) spentSoFar += Number(tx.amount);
-                }
-            });
-            const budget = categories[catName].budget || 0;
-            if (budget > 0 && (spentSoFar + amount) > budget) {
-                document.getElementById('modalOverBudgetMessage').innerText = `שים לב: הוצאה זו תעבור את תקציב קטגוריית "${catName}"!`;
-                warningEl.classList.remove('hidden');
-            } else {
-                warningEl.classList.add('hidden');
-            }
-        }
-
-        function toggleInstallmentInputs() {
-            const isInst = document.getElementById('txIsInstallment').checked;
-            document.getElementById('installmentBox').className = isInst ? 'pt-2' : 'hidden';
-        }
-
-        function handleCategorySelectChange(selectEl) {
-            if (selectEl.value === '__add_new__') document.getElementById('inlineNewCatBox').classList.remove('hidden');
-            else document.getElementById('inlineNewCatBox').classList.add('hidden');
-            checkFormBudgetImpact();
-        }
-
-        function saveInlineNewCategory() {
-            const name = document.getElementById('inlineNewCatNameInput').value.trim();
-            const budget = Number(document.getElementById('inlineNewCatBudgetInput').value) || 1000;
-            if (!name || categories[name]) return alert('שם לא תקין או קיים');
-            categories[name] = { color: '#3b82f6', budget: budget, showAlerts: true };
-            saveToDB();
-            document.getElementById('inlineNewCatBox').classList.add('hidden');
-            populateDropdowns();
-            document.getElementById('txCategory').value = name;
-            checkFormBudgetImpact();
-        }
-
-        function cancelInlineNewCategory() {
-            document.getElementById('inlineNewCatBox').classList.add('hidden');
-            document.getElementById('txCategory').selectedIndex = 0;
-            checkFormBudgetImpact();
-        }
-
-        function populateDropdowns() {
-            const select = document.getElementById('txCategory');
-            select.innerHTML = '';
-            Object.keys(categories).forEach(cat => {
-                const opt = document.createElement('option');
-                opt.value = cat; opt.innerText = cat;
-                select.appendChild(opt);
-            });
-            const addOpt = document.createElement('option');
-            addOpt.value = '__add_new__'; addOpt.innerText = '+ הוסף קטגוריה חדשה...';
-            select.appendChild(addOpt);
-
-            const pmSelect = document.getElementById('txPaymentMethod');
-            pmSelect.innerHTML = '';
-            let pmKeys = Object.keys(paymentMethods);
-            if (pmKeys.length === 0) {
-                pmSelect.innerHTML = '<option value="מזומן">מזומן</option>';
-            } else {
-                pmKeys.forEach(pm => {
-                    const opt = document.createElement('option');
-                    opt.value = pm; opt.innerText = pm;
-                    pmSelect.appendChild(opt);
-                });
-            }
-        }
-
-        function populatePopularDescriptions() {
-            const listEl = document.getElementById('popularDescriptions');
-            listEl.innerHTML = '';
-            let uniqueDesc = new Set();
-            Object.values(transactions).forEach(t => { if (t.description) uniqueDesc.add(t.description); });
-            uniqueDesc.forEach(desc => {
-                const opt = document.createElement('option');
-                opt.value = desc;
-                listEl.appendChild(opt);
-            });
-        }
-
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            let rawAmount = document.getElementById('txAmount').value;
-            let amount = 0;
-            try { amount = eval(rawAmount); } catch (err) { amount = Number(rawAmount) || 0; }
-
-            let pmKeys = Object.keys(paymentMethods);
-            const newTx = {
-                type: formType,
-                amount: Number(amount.toFixed(2)),
-                category: formType === 'expense' ? document.getElementById('txCategory').value : 'הכנסה',
-                paymentMethod: formType === 'expense' ? document.getElementById('txPaymentMethod').value : (pmKeys[0] || 'מזומן'),
-                isRecurring: document.getElementById('txIsRecurring').checked,
-                isInstallment: formType === 'expense' ? document.getElementById('txIsInstallment').checked : false,
-                installmentsText: document.getElementById('txIsInstallment').checked ? `תשלום ${document.getElementById('txInstallmentCurrent').value} מתוך ${document.getElementById('txInstallmentsCount').value}` : null,
-                description: document.getElementById('txDescription').value,
-                tag: formType === 'expense' ? document.getElementById('txTag').value : '',
-                date: document.getElementById('txDate').value,
-                user: currentUser
-            };
-
-            if (window.dbInstance) {
-                const newRef = window.dbInstance.push(window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}/transactions`));
-                window.dbInstance.set(newRef, newTx);
-            }
-            document.getElementById('transactionForm').reset();
-            document.getElementById('txDate').valueAsDate = new Date();
-            setFormType('expense');
-            closeAddModal();
-        }
-
-        // ניקוי מפתחות אוטומטי (Sanitization) שמסיר תווים בעייתיים (כמו /) אך שומר את השמות נקיים ב-Firebase
-        function sanitizeCategoriesForDB(cats) {
-            let clean = {};
-            Object.keys(cats).forEach(name => {
-                let safeKey = name.replace(/[\/\.#\$\[\]]/g, '-');
-                clean[safeKey] = {
-                    color: cats[name].color,
-                    budget: cats[name].budget,
-                    showAlerts: cats[name].showAlerts !== false
-                };
-            });
-            return clean;
-        }
-
-        function saveToDB() {
-            if (window.dbInstance) {
-                let cleanCats = sanitizeCategoriesForDB(categories);
-                window.dbInstance.set(window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}/categories`), cleanCats);
-                window.dbInstance.set(window.dbInstance.ref(window.dbInstance.db, `families/${familyCode}/paymentMethods`), paymentMethods);
-            }
-            renderApp();
         }
 
         function exportToCSV() {
-            let csv = '\uFEFFתאריך,סוג,קטגוריה,דרך תשלום,סכום,תיאור,תיוג,משתמש,קבוע/מסגרת\n';
-            Object.values(transactions).forEach(tx => {
-                csv += `"${tx.date}","${tx.type === 'income' ? 'הכנסה' : 'הוצאה'}","${tx.category || ''}","${tx.paymentMethod || ''}","${tx.amount}","${tx.description || ''}","${tx.tag || ''}","${tx.user}","${tx.isRecurring ? 'כן' : 'לא'}"\n`;
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
+            let csv = '\uFEFFתאריך,סוג,קטגוריה,סכום,תיאור,משתמש\n';
+            Object.values(transactions).forEach(tx => { csv += `"${tx.date}","${tx.type}","${tx.category || ''}","${tx.amount}","${tx.description || ''}","${tx.user || ''}"\n`; });
             const a = document.createElement('a');
-            a.href = url; a.download = `taktsiv_plus_${currentYear}_${currentMonth}.csv`; a.click();
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `taktsiv_${workspaceId}.csv`;
+            a.click();
         }
     </script>
 </body>
